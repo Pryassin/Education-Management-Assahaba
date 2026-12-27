@@ -12,5 +12,10 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
         builder.Property(u => u.Role)
             .HasConversion<string>();
+
+        builder.HasOne<StoredFile>()
+            .WithMany()
+            .HasForeignKey(u => u.PhotoId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

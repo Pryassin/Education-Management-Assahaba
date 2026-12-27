@@ -17,6 +17,12 @@ public static class ApiRoutes
         public const string LinkStudent = "{parentId}/students";
     }
 
+    public static class Profile
+    {
+        public const string BaseRoute = $"{Base}/profile";
+        public const string Photo = "photo";
+    }
+
     public static class Classes
     {
         public const string BaseRoute = $"{Base}/classes";

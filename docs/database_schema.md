@@ -44,6 +44,10 @@ Table users {
   password_hash varchar [not null]
   full_name varchar [not null]
   role user_role [not null]
+  email varchar
+  phone_number varchar
+  address varchar
+  photo_id uuid
   
   // Metadata
   created_at timestamp [not null]
@@ -206,6 +210,7 @@ Table stored_files {
 Ref: submissions.assignment_id > assignments.id
 Ref: submissions.student_id > users.id
 Ref: stored_files.owner_id > users.id
+Ref: users.photo_id > stored_files.id [delete: set null]
 Ref: stored_files.submission_id > submissions.id
 
 ///////////////////////

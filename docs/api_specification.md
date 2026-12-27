@@ -85,6 +85,49 @@ Authorization: Bearer <token>
 
 ---
 
+### My Profile (Any Role)
+
+**GET** `/profile`
+
+The name and contact details of the authenticated user. A detail that is not set is `null`.
+
+```json
+{
+  "username": "string",
+  "fullName": "string",
+  "email": "string | null",
+  "phoneNumber": "string | null",
+  "address": "string | null",
+  "photoId": "uuid | null"
+}
+```
+
+The photo itself is at **GET** `/files/{photoId}`.
+
+**PUT** `/profile`
+
+Replaces the contact details. An empty or missing value removes the detail.
+
+```json
+{
+  "email": "string (optional, max 254)",
+  "phoneNumber": "string (optional, max 30)",
+  "address": "string (optional, max 200)"
+}
+```
+
+**PUT** `/profile/photo`
+
+Replaces the photo. Upload the JPG or PNG with `/files/upload` first. `null` removes the photo.
+
+```json
+{
+  "fileId": "uuid | null"
+}
+```
+
+---
+
 ## 3. Parent ↔ Student Relationship (Admin Only)
 
 ### Link Student to Parent

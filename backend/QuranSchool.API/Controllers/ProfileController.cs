@@ -1,0 +1,74 @@
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using QuranSchool.API.Abstractions;
+using QuranSchool.Application.Abstractions.Authentication;
+using QuranSchool.Application.Features.Profile.Get;
+using QuranSchool.Application.Features.Profile.SetPhoto;
+using QuranSchool.Application.Features.Profile.Update;
+
+namespace QuranSchool.API.Controllers;
+
+/// <summary>The authenticated user's own details, for every role.</summary>
+[Authorize]
+[Route(ApiRoutes.Profile.BaseRoute)]
+public class ProfileController : ApiController
+{
+    private readonly ISender _sender;
+    private readonly IUserContext _userContext;
+
+    public ProfileController(ISender sender, IUserContext userContext)
+    {
+        _sender = sender;
+        _userContext = userContext;
+    }
+
+    /// <summary>
+    /// Retrieves the name and contact details of the authenticated user.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The profile.</returns>
+    [HttpGet]
+    [ProducesResponseType(typeof(ProfileResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Get(CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetProfileQuery(_userContext.UserId), cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Replaces the contact details of the authenticated user.
+    /// </summary>
+    /// <param name="request">The contact details. An empty value removes the detail.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Success if the update was performed.</returns>
+    [HttpPut]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Update([FromBody] UpdateProfileRequest request, CancellationToken cancellationToken)
+    {
+        var command = new UpdateProfileCommand(_userContext.UserId, request.Email, request.PhoneNumber, request.Address);
+        var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Replaces or removes the photo of the authenticated user. Upload the image first.
+    /// </summary>
+    /// <param name="request">The ID of the uploaded image, or null to remove the photo.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Success if the update was performed.</returns>
+    [HttpPut(ApiRoutes.Profile.Photo)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> SetPhoto([FromBody] SetPhotoRequest request, CancellationToken cancellationToken)
+    {
+        var command = new SetProfilePhotoCommand(_userContext.UserId, request.FileId);
+        var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+}
+
+public record SetPhotoRequest(Guid? FileId);
+
+public record UpdateProfileRequest(string? Email, string? PhoneNumber, string? Address);

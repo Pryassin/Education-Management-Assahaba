@@ -22,6 +22,12 @@ public class User : Entity
     public string PasswordHash { get; private set; } = string.Empty;
     public string FullName { get; private set; } = string.Empty;
     public UserRole Role { get; private set; }
+    public string? Email { get; private set; }
+    public string? PhoneNumber { get; private set; }
+    public string? Address { get; private set; }
+
+    /// <summary>The uploaded file with the user's photo.</summary>
+    public Guid? PhotoId { get; private set; }
 
     public static Result<User> Create(string username, string passwordHash, string fullName, UserRole role)
     {
@@ -42,6 +48,20 @@ public class User : Entity
 
         return new User(username, passwordHash, fullName, role);
     }
+
+    /// <summary>Replaces the contact details. An empty value removes the detail.</summary>
+    public void UpdateContactDetails(string? email, string? phoneNumber, string? address)
+    {
+        Email = TrimToNull(email);
+        PhoneNumber = TrimToNull(phoneNumber);
+        Address = TrimToNull(address);
+    }
+
+    /// <summary>Replaces the photo, or removes it when <paramref name="photoId"/> is null.</summary>
+    public void SetPhoto(Guid? photoId) => PhotoId = photoId;
+
+    private static string? TrimToNull(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     public Result Update(string fullName, string? passwordHash)
     {
