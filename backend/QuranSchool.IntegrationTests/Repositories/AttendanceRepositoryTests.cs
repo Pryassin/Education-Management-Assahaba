@@ -57,6 +57,35 @@ public class AttendanceRepositoryTests : BaseIntegrationTest
     }
 
     [Fact]
+    public async Task GetRecordsByStudentIdAsync_ShouldKeepRecordsOfDeletedTeacher_ButNotOfDeletedSession()
+    {
+        var repo = new AttendanceRepository(DbContext);
+        var allocation = await CreateAllocation();
+        var student = await CreateStudent();
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var kept = AttendanceSession.Create(allocation.Id, today).Value;
+        var deleted = AttendanceSession.Create(allocation.Id, today.AddDays(-1)).Value;
+        foreach (var session in new[] { kept, deleted })
+        {
+            await repo.AddSessionAsync(session);
+            await repo.AddRecordAsync(AttendanceRecord.Create(session.Id, student.Id, AttendanceStatus.Absent).Value);
+        }
+
+        await repo.DeleteSessionAsync(deleted);
+        // Loaded rows would be deleted together with the teacher.
+        DbContext.ChangeTracker.Clear();
+        DbContext.Set<User>().Remove((await DbContext.Set<User>().FindAsync(allocation.TeacherId))!);
+        await DbContext.SaveChangesAsync();
+        DbContext.ChangeTracker.Clear();
+
+        var result = await repo.GetRecordsByStudentIdAsync(student.Id);
+
+        var record = result.Should().ContainSingle().Subject;
+        record.AttendanceSessionId.Should().Be(kept.Id);
+        record.AttendanceSession!.Allocation!.Teacher!.FullName.Should().Be("T");
+    }
+
+    [Fact]
     public async Task UpdateRecordAsync_ShouldUpdateStatus()
     {
         var repo = new AttendanceRepository(DbContext);

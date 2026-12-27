@@ -54,14 +54,20 @@ public class AttendanceRepository : IAttendanceRepository
 
     public async Task<List<AttendanceRecord>> GetRecordsByStudentIdAsync(Guid studentId, CancellationToken cancellationToken = default)
     {
+        // Deleted rows are filtered by hand here. The automatic filter would also hide
+        // records whose teacher, class or subject was deleted.
         return await _dbContext.AttendanceRecords
-            .Where(r => r.StudentId == studentId)
+            .IgnoreQueryFilters()
+            .Where(r => !r.IsDeleted && !r.AttendanceSession!.IsDeleted && r.StudentId == studentId)
             .Include(r => r.AttendanceSession)
             .ThenInclude(s => s!.Allocation)
             .ThenInclude(a => a!.Class)
             .Include(r => r.AttendanceSession)
             .ThenInclude(s => s!.Allocation)
             .ThenInclude(a => a!.Subject)
+            .Include(r => r.AttendanceSession)
+            .ThenInclude(s => s!.Allocation)
+            .ThenInclude(a => a!.Teacher)
             .OrderByDescending(r => r.AttendanceSession!.SessionDate)
             .ToListAsync(cancellationToken);
     }

@@ -9,6 +9,7 @@ public record AttendanceResponse(
     DateOnly Date,
     string ClassName,
     string SubjectName,
+    string TeacherName,
     AttendanceStatus Status);
 
 public record GetMyAttendanceQuery(Guid StudentId) : IRequest<Result<List<AttendanceResponse>>>;

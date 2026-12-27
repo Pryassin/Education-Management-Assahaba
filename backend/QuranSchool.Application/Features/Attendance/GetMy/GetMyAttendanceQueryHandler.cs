@@ -22,6 +22,7 @@ public sealed class GetMyAttendanceQueryHandler : IRequestHandler<GetMyAttendanc
             r.AttendanceSession!.SessionDate,
             r.AttendanceSession.Allocation!.Class!.Name,
             r.AttendanceSession.Allocation!.Subject!.Name,
+            r.AttendanceSession.Allocation!.Teacher!.FullName,
             r.Status)).ToList();
 
         return response;

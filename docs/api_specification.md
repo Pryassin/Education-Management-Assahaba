@@ -279,6 +279,19 @@ and the files must be their own and not submitted before.
 
 **GET** `/attendance/my`
 
+```json
+[
+  {
+    "id": "uuid",
+    "date": "YYYY-MM-DD",
+    "className": "string",
+    "subjectName": "string",
+    "teacherName": "string",
+    "status": "0 (Present) | 1 (Absent)"
+  }
+]
+```
+
 ---
 
 ## 9. Parent API (Read-Only)

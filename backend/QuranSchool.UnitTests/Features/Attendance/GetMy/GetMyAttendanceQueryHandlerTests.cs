@@ -29,6 +29,7 @@ public class GetMyAttendanceQueryHandlerTests
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
         allocation.Class = Class.Create("C").Value;
         allocation.Subject = Subject.Create("S").Value;
+        allocation.Teacher = User.Create("t", "h", "Teacher T", UserRole.Teacher).Value;
         
         var session = AttendanceSession.Create(allocation.Id, DateOnly.FromDateTime(DateTime.Now)).Value;
         session.Allocation = allocation;
@@ -45,6 +46,6 @@ public class GetMyAttendanceQueryHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         result.Value.Should().NotBeNull();
-        result.Value.Should().HaveCount(1);
+        result.Value.Should().ContainSingle().Which.TeacherName.Should().Be("Teacher T");
     }
 }
