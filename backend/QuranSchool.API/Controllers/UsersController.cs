@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
 using QuranSchool.Domain.Abstractions;
+using QuranSchool.Application.Features.Users.AnswerDeletionRequest;
+using QuranSchool.Application.Features.Users.GetDeletionRequests;
 using QuranSchool.Application.Features.Users.LinkParent;
 using QuranSchool.Application.Features.Users.GetAll;
 using QuranSchool.Application.Features.Users.Register;
@@ -110,6 +112,49 @@ public class UsersController : ApiController
     {
         var command = new LinkParentCommand(parentId, studentId);
         var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Retrieves the users who asked to delete their account, the oldest request first.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A list of requests.</returns>
+    [HttpGet(ApiRoutes.Users.DeletionRequests)]
+    [ProducesResponseType(typeof(List<DeletionRequestResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetDeletionRequests(CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetDeletionRequestsQuery(), cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Accepts a user's request to delete their account, and deletes it.
+    /// </summary>
+    /// <param name="userId">The ID of the user.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Success if the account was deleted.</returns>
+    [HttpPost(ApiRoutes.Users.AcceptDeletion)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public Task<IActionResult> AcceptDeletion(Guid userId, CancellationToken cancellationToken) =>
+        AnswerDeletionRequestAsync(userId, true, cancellationToken);
+
+    /// <summary>
+    /// Rejects a user's request to delete their account. The user can ask again.
+    /// </summary>
+    /// <param name="userId">The ID of the user.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Success if the request was removed.</returns>
+    [HttpPost(ApiRoutes.Users.RejectDeletion)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public Task<IActionResult> RejectDeletion(Guid userId, CancellationToken cancellationToken) =>
+        AnswerDeletionRequestAsync(userId, false, cancellationToken);
+
+    private async Task<IActionResult> AnswerDeletionRequestAsync(Guid userId, bool isAccepted, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new AnswerDeletionRequestCommand(userId, isAccepted), cancellationToken);
         return HandleResult(result);
     }
 }

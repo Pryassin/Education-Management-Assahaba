@@ -15,12 +15,16 @@ public static class ApiRoutes
         public const string BaseRoute = $"{Base}/users";
         public const string Register = "register";
         public const string LinkStudent = "{parentId}/students";
+        public const string DeletionRequests = "deletion-requests";
+        public const string AcceptDeletion = "{userId}/deletion-request/accept";
+        public const string RejectDeletion = "{userId}/deletion-request/reject";
     }
 
     public static class Profile
     {
         public const string BaseRoute = $"{Base}/profile";
         public const string Photo = "photo";
+        public const string DeletionRequest = "deletion-request";
     }
 
     public static class Classes

@@ -94,6 +94,14 @@ public class UserRepository : IUserRepository
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<List<User>> GetWithDeletionRequestAsync(CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Users
+            .Where(u => u.DeletionRequestedAt != null)
+            .OrderBy(u => u.DeletionRequestedAt)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<List<User>> GetByParentIdAsync(Guid parentId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.ParentStudents

@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
 using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Features.Profile.Get;
+using QuranSchool.Application.Features.Profile.SetDeletionRequest;
 using QuranSchool.Application.Features.Profile.SetPhoto;
 using QuranSchool.Application.Features.Profile.Update;
 
@@ -64,6 +65,35 @@ public class ProfileController : ApiController
     public async Task<IActionResult> SetPhoto([FromBody] SetPhotoRequest request, CancellationToken cancellationToken)
     {
         var command = new SetProfilePhotoCommand(_userContext.UserId, request.FileId);
+        var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Asks to delete the account of the authenticated student. An admin has to accept it.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Success if the request was saved.</returns>
+    [Authorize(Roles = RoleNames.Student)]
+    [HttpPost(ApiRoutes.Profile.DeletionRequest)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public Task<IActionResult> RequestDeletion(CancellationToken cancellationToken) =>
+        SetDeletionRequestAsync(true, cancellationToken);
+
+    /// <summary>
+    /// Takes back the request to delete the account.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Success if there is no request anymore.</returns>
+    [Authorize(Roles = RoleNames.Student)]
+    [HttpDelete(ApiRoutes.Profile.DeletionRequest)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public Task<IActionResult> CancelDeletion(CancellationToken cancellationToken) =>
+        SetDeletionRequestAsync(false, cancellationToken);
+
+    private async Task<IActionResult> SetDeletionRequestAsync(bool isRequested, CancellationToken cancellationToken)
+    {
+        var command = new SetDeletionRequestCommand(_userContext.UserId, isRequested);
         var result = await _sender.Send(command, cancellationToken);
         return HandleResult(result);
     }

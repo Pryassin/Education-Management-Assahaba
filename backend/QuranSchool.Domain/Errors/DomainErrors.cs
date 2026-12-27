@@ -13,6 +13,7 @@ public static class DomainErrors
         public static readonly Error StudentNotFound = Error.NotFound("User.StudentNotFound", "Student not found.");
         public static readonly Error TeacherNotFound = Error.NotFound("User.TeacherNotFound", "Teacher not found.");
         public static readonly Error NotAuthorized = Error.Forbidden("User.NotAuthorized", "You are not authorized to perform this action.");
+        public static readonly Error NoDeletionRequest = Error.NotFound("User.NoDeletionRequest", "This user has not asked to delete their account.");
         public static readonly Error InvalidPhoto = Error.Validation("User.InvalidPhoto", "The photo does not exist or cannot be used for this profile.");
         public static readonly Error EmptyUsername = Error.Validation("User.EmptyUsername", "Username cannot be empty.");
         public static readonly Error EmptyPassword = Error.Validation("User.EmptyPassword", "Password cannot be empty.");

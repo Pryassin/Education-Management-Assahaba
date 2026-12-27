@@ -14,6 +14,8 @@ public interface IUserRepository
     Task AddParentStudentLinkAsync(ParentStudent parentStudent, CancellationToken cancellationToken = default);
     Task<bool> IsParentLinkedAsync(Guid parentId, Guid studentId, CancellationToken cancellationToken = default);
     Task<List<User>> GetAllByRoleAsync(UserRole role, CancellationToken cancellationToken = default);
+    /// <summary>The users who asked to delete their account, the oldest request first.</summary>
+    Task<List<User>> GetWithDeletionRequestAsync(CancellationToken cancellationToken = default);
     Task<List<User>> GetByParentIdAsync(Guid parentId, CancellationToken cancellationToken = default);
     Task<PagedList<User>> GetPagedAsync(
         string? searchTerm, 

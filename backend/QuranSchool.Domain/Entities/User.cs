@@ -29,6 +29,9 @@ public class User : Entity
     /// <summary>The uploaded file with the user's photo.</summary>
     public Guid? PhotoId { get; private set; }
 
+    /// <summary>When the user asked to delete their account. An admin has to accept it.</summary>
+    public DateTime? DeletionRequestedAt { get; private set; }
+
     public static Result<User> Create(string username, string passwordHash, string fullName, UserRole role)
     {
         if (string.IsNullOrWhiteSpace(username))
@@ -59,6 +62,11 @@ public class User : Entity
 
     /// <summary>Replaces the photo, or removes it when <paramref name="photoId"/> is null.</summary>
     public void SetPhoto(Guid? photoId) => PhotoId = photoId;
+
+    /// <summary>Asks to delete the account. Asking again keeps the first date.</summary>
+    public void RequestDeletion() => DeletionRequestedAt ??= DateTime.UtcNow;
+
+    public void ClearDeletionRequest() => DeletionRequestedAt = null;
 
     private static string? TrimToNull(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

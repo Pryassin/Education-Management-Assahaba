@@ -9,6 +9,7 @@ public record ProfileResponse(
     string? Email,
     string? PhoneNumber,
     string? Address,
-    Guid? PhotoId);
+    Guid? PhotoId,
+    DateTime? DeletionRequestedAt);
 
 public record GetProfileQuery(Guid UserId) : IRequest<Result<ProfileResponse>>;

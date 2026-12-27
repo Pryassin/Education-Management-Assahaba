@@ -85,6 +85,16 @@ Authorization: Bearer <token>
 
 ---
 
+### Account Deletion Requests
+
+A student asks, and the account is only deleted when an admin accepts.
+
+- **GET** `/users/deletion-requests`: the open requests, the oldest first
+- **POST** `/users/{userId}/deletion-request/accept`: deletes the account (soft delete)
+- **POST** `/users/{userId}/deletion-request/reject`: removes the request
+
+---
+
 ### My Profile (Any Role)
 
 **GET** `/profile`
@@ -98,7 +108,8 @@ The name and contact details of the authenticated user. A detail that is not set
   "email": "string | null",
   "phoneNumber": "string | null",
   "address": "string | null",
-  "photoId": "uuid | null"
+  "photoId": "uuid | null",
+  "deletionRequestedAt": "datetime | null"
 }
 ```
 
@@ -125,6 +136,9 @@ Replaces the photo. Upload the JPG or PNG with `/files/upload` first. `null` rem
   "fileId": "uuid | null"
 }
 ```
+
+- **POST** `/profile/deletion-request` (Student): asks to delete the account
+- **DELETE** `/profile/deletion-request` (Student): takes the request back
 
 ---
 

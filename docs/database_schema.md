@@ -48,6 +48,7 @@ Table users {
   phone_number varchar
   address varchar
   photo_id uuid
+  deletion_requested_at timestamp
   
   // Metadata
   created_at timestamp [not null]

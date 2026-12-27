@@ -28,6 +28,7 @@ public sealed class GetProfileQueryHandler : IRequestHandler<GetProfileQuery, Re
             user.Email,
             user.PhoneNumber,
             user.Address,
-            user.PhotoId);
+            user.PhotoId,
+            user.DeletionRequestedAt);
     }
 }
