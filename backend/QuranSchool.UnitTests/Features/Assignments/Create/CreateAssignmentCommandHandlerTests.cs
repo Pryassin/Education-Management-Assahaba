@@ -1,6 +1,7 @@
 using FluentAssertions;
 using NSubstitute;
 using Xunit;
+using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Application.Features.Assignments.Create;
 using QuranSchool.Domain.Entities;
@@ -12,13 +13,19 @@ public class CreateAssignmentCommandHandlerTests
 {
     private readonly IAssignmentRepository _assignmentRepositoryMock;
     private readonly IAllocationRepository _allocationRepositoryMock;
+    private readonly IUserContext _userContextMock = Substitute.For<IUserContext>();
     private readonly CreateAssignmentCommandHandler _handler;
 
     public CreateAssignmentCommandHandlerTests()
     {
         _assignmentRepositoryMock = Substitute.For<IAssignmentRepository>();
         _allocationRepositoryMock = Substitute.For<IAllocationRepository>();
-        _handler = new CreateAssignmentCommandHandler(_assignmentRepositoryMock, _allocationRepositoryMock);
+        _handler = new CreateAssignmentCommandHandler(
+            _assignmentRepositoryMock,
+            _allocationRepositoryMock,
+            Substitute.For<IStoredFileRepository>(),
+            _userContextMock);
+        _userContextMock.IsAdmin.Returns(true);
     }
 
     [Fact]

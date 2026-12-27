@@ -1,3 +1,4 @@
+using QuranSchool.Application.Features.Files;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -80,11 +81,11 @@ public class HomeworkFlowTests : FunctionalTest
         return await HttpClient.PostAsync("api/files/upload", content);
     }
 
-    private async Task<SubmissionFileResponse> UploadOkAsync(byte[] bytes, string name)
+    private async Task<StoredFileResponse> UploadOkAsync(byte[] bytes, string name)
     {
         var response = await UploadAsync(bytes, name);
         response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
-        return (await response.Content.ReadFromJsonAsync<SubmissionFileResponse>())!;
+        return (await response.Content.ReadFromJsonAsync<StoredFileResponse>())!;
     }
 
     private Task<HttpResponseMessage> SubmitAsync(params Guid[] fileIds) =>
@@ -94,7 +95,7 @@ public class HomeworkFlowTests : FunctionalTest
     private async Task<AssignmentResponse> GetMyAssignmentAsync() =>
         (await HttpClient.GetFromJsonAsync<List<AssignmentResponse>>("api/assignments/my"))!.Single();
 
-    private async Task<HttpStatusCode> OpenAsync(SubmissionFileResponse file) =>
+    private async Task<HttpStatusCode> OpenAsync(StoredFileResponse file) =>
         (await HttpClient.GetAsync(file.FileUrl)).StatusCode;
 
     [Fact]

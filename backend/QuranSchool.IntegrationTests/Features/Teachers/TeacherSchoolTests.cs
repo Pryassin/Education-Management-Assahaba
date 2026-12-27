@@ -1,3 +1,4 @@
+using QuranSchool.Application.Features.Files;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -157,6 +158,6 @@ public class TeacherSchoolTests : FunctionalTest
     {
         using var form = new MultipartFormDataContent { { new ByteArrayContent(Png), "file", "photo.png" } };
         var response = await HttpClient.PostAsync("api/files/upload", form);
-        return (await response.Content.ReadFromJsonAsync<SubmissionFileResponse>())!.Id;
+        return (await response.Content.ReadFromJsonAsync<StoredFileResponse>())!.Id;
     }
 }

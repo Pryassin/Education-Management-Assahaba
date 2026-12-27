@@ -53,6 +53,7 @@ public static class ApiRoutes
     {
         public const string BaseRoute = $"{Base}/assignments";
         public const string My = "my";
+        public const string Teaching = "teaching";
     }
 
     public static class Submissions

@@ -82,6 +82,9 @@ namespace QuranSchool.Infrastructure.Migrations
                     b.Property<string>("Description")
                         .HasColumnType("text");
 
+                    b.Property<string>("DescriptionFormat")
+                        .HasColumnType("text");
+
                     b.Property<DateOnly>("DueDate")
                         .HasColumnType("date");
 
@@ -367,6 +370,9 @@ namespace QuranSchool.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AssignmentId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("ContentType")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -406,6 +412,8 @@ namespace QuranSchool.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AssignmentId");
 
                     b.HasIndex("OwnerId");
 
@@ -689,6 +697,11 @@ namespace QuranSchool.Infrastructure.Migrations
 
             modelBuilder.Entity("QuranSchool.Domain.Entities.StoredFile", b =>
                 {
+                    b.HasOne("QuranSchool.Domain.Entities.Assignment", "Assignment")
+                        .WithMany("Files")
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("QuranSchool.Domain.Entities.User", null)
                         .WithMany()
                         .HasForeignKey("OwnerId")
@@ -699,6 +712,8 @@ namespace QuranSchool.Infrastructure.Migrations
                         .WithMany("Files")
                         .HasForeignKey("SubmissionId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Assignment");
 
                     b.Navigation("Submission");
                 });
@@ -728,6 +743,11 @@ namespace QuranSchool.Infrastructure.Migrations
                         .WithMany()
                         .HasForeignKey("PhotoId")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("QuranSchool.Domain.Entities.Assignment", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("QuranSchool.Domain.Entities.Submission", b =>

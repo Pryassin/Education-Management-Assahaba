@@ -7,4 +7,6 @@ public record CreateAssignmentCommand(
     Guid AllocationId,
     string Title,
     string? Description,
-    DateOnly DueDate) : IRequest<Result<Guid>>;
+    DateOnly DueDate,
+    string? DescriptionFormat = null,
+    List<Guid>? FileIds = null) : IRequest<Result<Guid>>;

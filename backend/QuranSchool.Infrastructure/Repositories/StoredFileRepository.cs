@@ -22,7 +22,7 @@ public class StoredFileRepository : IStoredFileRepository
     public async Task<List<StoredFile>> GetUnusedAsync(List<Guid> ids, Guid ownerId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.StoredFiles
-            .Where(f => ids.Contains(f.Id) && f.OwnerId == ownerId && f.SubmissionId == null)
+            .Where(f => ids.Contains(f.Id) && f.OwnerId == ownerId && f.SubmissionId == null && f.AssignmentId == null)
             .ToListAsync(cancellationToken);
     }
 
@@ -30,6 +30,17 @@ public class StoredFileRepository : IStoredFileRepository
     {
         return await _dbContext.Submissions.AnyAsync(
             s => s.Files.Any(f => f.Id == id) && s.Assignment!.Allocation!.TeacherId == teacherId,
+            cancellationToken);
+    }
+
+    public async Task<bool> IsAssignmentFileOfUserAsync(Guid id, Guid userId, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Assignments.AnyAsync(
+            a => a.Files.Any(f => f.Id == id) && (
+                a.Allocation!.TeacherId == userId ||
+                _dbContext.Enrollments.Any(e => e.ClassId == a.Allocation.ClassId && (
+                    e.StudentId == userId ||
+                    _dbContext.ParentStudents.Any(p => p.ParentId == userId && p.StudentId == e.StudentId)))),
             cancellationToken);
     }
 

@@ -65,7 +65,8 @@ public sealed class DownloadFileQueryHandler : IRequestHandler<DownloadFileQuery
         }
 
         if (file.OwnerId == user.Id || await _newsRepository.IsNewsImageAsync(file.Id, cancellationToken) ||
-            await IsVisiblePhotoAsync(file, user, cancellationToken))
+            await IsVisiblePhotoAsync(file, user, cancellationToken) ||
+            await _fileRepository.IsAssignmentFileOfUserAsync(file.Id, user.Id, cancellationToken))
         {
             return true;
         }

@@ -1,11 +1,7 @@
+using QuranSchool.Application.Features.Files;
 using QuranSchool.Domain.Entities;
 
 namespace QuranSchool.Application.Features.Submissions;
-
-public record SubmissionFileResponse(Guid Id, string FileName, string ContentType, long SizeInBytes)
-{
-    public string FileUrl => $"/api/files/{Id}";
-}
 
 /// <summary>A submission as seen by the student who sent it. It is graded once <c>Grade</c> is set.</summary>
 public record SubmissionResponse(
@@ -13,7 +9,7 @@ public record SubmissionResponse(
     string? AnswerTitle,
     string? AnswerText,
     string? AnswerFormat,
-    List<SubmissionFileResponse> Files,
+    List<StoredFileResponse> Files,
     decimal? Grade,
     string? Remarks,
     DateTime SubmittedAt);
@@ -29,7 +25,7 @@ public record AssignmentSubmissionResponse(
     string? AnswerTitle,
     string? AnswerText,
     string? AnswerFormat,
-    List<SubmissionFileResponse> Files,
+    List<StoredFileResponse> Files,
     decimal? Grade,
     string? Remarks,
     DateTime SubmittedAt)
@@ -45,10 +41,7 @@ public record AssignmentSubmissionResponse(
         submission.AnswerTitle,
         submission.AnswerText,
         submission.AnswerFormat,
-        submission.Files
-            .OrderBy(f => f.CreatedAt)
-            .Select(f => new SubmissionFileResponse(f.Id, f.FileName, f.ContentType, f.SizeInBytes))
-            .ToList(),
+        StoredFileResponse.ListFrom(submission.Files),
         submission.Grade,
         submission.Remarks,
         submission.CreatedAt);

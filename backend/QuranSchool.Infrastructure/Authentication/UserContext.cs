@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http;
 using QuranSchool.Application.Abstractions.Authentication;
+using QuranSchool.Domain.Enums;
 
 namespace QuranSchool.Infrastructure.Authentication;
 
@@ -18,4 +19,6 @@ public class UserContext : IUserContext
         Guid.TryParse(_httpContextAccessor.HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) 
             ? userId 
             : Guid.Empty;
+
+    public bool IsAdmin => _httpContextAccessor.HttpContext?.User.IsInRole(nameof(UserRole.Admin)) ?? false;
 }

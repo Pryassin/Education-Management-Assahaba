@@ -64,6 +64,7 @@ public static class DomainErrors
         public static readonly Error PastDueDate = Error.Validation("Assignment.PastDueDate", "The submission deadline has passed.");
         public static readonly Error EmptyTitle = Error.Validation("Assignment.EmptyTitle", "Assignment title cannot be empty.");
         public static readonly Error EmptyAllocationId = Error.Validation("Assignment.EmptyAllocationId", "Allocation ID cannot be empty.");
+        public static readonly Error InvalidFiles = Error.Validation("Assignment.InvalidFiles", "A file does not exist or was already used.");
     }
 
     public static class Submission

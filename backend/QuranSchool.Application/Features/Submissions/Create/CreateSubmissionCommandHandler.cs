@@ -48,15 +48,10 @@ public sealed class CreateSubmissionCommandHandler : IRequestHandler<CreateSubmi
             return Result<Guid>.Failure(DomainErrors.Submission.AlreadySubmitted);
         }
 
-        var files = new List<StoredFile>();
-        var fileIds = (request.FileIds ?? []).Distinct().ToList();
-        if (fileIds.Count > 0)
+        var files = await _fileRepository.GetAllUnusedAsync(request.FileIds ?? [], request.StudentId, cancellationToken);
+        if (files is null)
         {
-            files = await _fileRepository.GetUnusedAsync(fileIds, request.StudentId, cancellationToken);
-            if (files.Count != fileIds.Count)
-            {
-                return Result<Guid>.Failure(DomainErrors.Submission.InvalidFiles);
-            }
+            return Result<Guid>.Failure(DomainErrors.Submission.InvalidFiles);
         }
 
         var submissionResult = Submission.Create(

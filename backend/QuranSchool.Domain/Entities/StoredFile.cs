@@ -4,7 +4,7 @@ using QuranSchool.Domain.Errors;
 namespace QuranSchool.Domain.Entities;
 
 /// <summary>
-/// An uploaded file. It has no submission until its owner sends the homework it belongs to.
+/// An uploaded file. It belongs to a submission or an assignment once its owner sends it with one.
 /// </summary>
 public class StoredFile : Entity
 {
@@ -25,6 +25,7 @@ public class StoredFile : Entity
 
     public Guid OwnerId { get; private set; }
     public Guid? SubmissionId { get; private set; }
+    public Guid? AssignmentId { get; private set; }
 
     /// <summary>The name shown to people.</summary>
     public string FileName { get; private set; } = string.Empty;
@@ -35,6 +36,7 @@ public class StoredFile : Entity
     public long SizeInBytes { get; private set; }
 
     public Submission? Submission { get; private set; }
+    public Assignment? Assignment { get; private set; }
 
     public static Result<StoredFile> Create(
         Guid ownerId,

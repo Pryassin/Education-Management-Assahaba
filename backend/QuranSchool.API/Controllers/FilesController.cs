@@ -1,3 +1,4 @@
+using QuranSchool.Application.Features.Files;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -33,7 +34,7 @@ public class FilesController : ApiController
     /// <returns>The saved file.</returns>
     [HttpPost(ApiRoutes.Files.Upload)]
     [RequestSizeLimit(MaxRequestSize)]
-    [ProducesResponseType(typeof(SubmissionFileResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(StoredFileResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Upload(IFormFile file, CancellationToken cancellationToken)
     {

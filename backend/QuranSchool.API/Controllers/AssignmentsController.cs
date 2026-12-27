@@ -3,8 +3,10 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
+using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Features.Assignments.Create;
 using QuranSchool.Application.Features.Assignments.GetMy;
+using QuranSchool.Application.Features.Assignments.GetTeaching;
 
 namespace QuranSchool.API.Controllers;
 
@@ -13,10 +15,12 @@ namespace QuranSchool.API.Controllers;
 public class AssignmentsController : ApiController
 {
     private readonly ISender _sender;
+    private readonly IUserContext _userContext;
 
-    public AssignmentsController(ISender sender)
+    public AssignmentsController(ISender sender, IUserContext userContext)
     {
         _sender = sender;
+        _userContext = userContext;
     }
 
     /// <summary>
@@ -28,6 +32,7 @@ public class AssignmentsController : ApiController
     [Authorize(Roles = RoleNames.TeacherOrAdmin)]
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Create([FromBody] CreateAssignmentCommand command, CancellationToken cancellationToken)
     {
@@ -61,6 +66,20 @@ public class AssignmentsController : ApiController
     }
 
     /// <summary>
+    /// Retrieves the assignments that the authenticated teacher gave to their groups.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A list of assignments, the newest first.</returns>
+    [Authorize(Roles = RoleNames.Teacher)]
+    [HttpGet(ApiRoutes.Assignments.Teaching)]
+    [ProducesResponseType(typeof(List<TeachingAssignmentResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetTeaching(CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetTeachingAssignmentsQuery(_userContext.UserId), cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
     /// Updates an assignment.
     /// </summary>
     /// <param name="assignmentId">The ID of the assignment to update.</param>
@@ -70,6 +89,7 @@ public class AssignmentsController : ApiController
     [Authorize(Roles = RoleNames.TeacherOrAdmin)]
     [HttpPut("{assignmentId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(Guid assignmentId, [FromBody] UpdateAssignmentRequest request, CancellationToken cancellationToken)
     {
@@ -77,7 +97,9 @@ public class AssignmentsController : ApiController
             assignmentId,
             request.Title,
             request.Description,
-            request.DueDate);
+            request.DueDate,
+            request.DescriptionFormat,
+            request.FileIds);
         var result = await _sender.Send(command, cancellationToken);
         return HandleResult(result);
     }
@@ -91,6 +113,7 @@ public class AssignmentsController : ApiController
     [Authorize(Roles = RoleNames.TeacherOrAdmin)]
     [HttpDelete("{assignmentId}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(Guid assignmentId, CancellationToken cancellationToken)
     {
@@ -100,4 +123,10 @@ public class AssignmentsController : ApiController
     }
 }
 
-public record UpdateAssignmentRequest(string Title, string? Description, DateOnly DueDate);
+/// <param name="FileIds">All files of the assignment, or null to keep the current ones.</param>
+public record UpdateAssignmentRequest(
+    string Title,
+    string? Description,
+    DateOnly DueDate,
+    string? DescriptionFormat = null,
+    List<Guid>? FileIds = null);

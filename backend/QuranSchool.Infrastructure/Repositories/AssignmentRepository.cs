@@ -1,6 +1,8 @@
+using QuranSchool.Application.Features.Files;
 using Microsoft.EntityFrameworkCore;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Application.Features.Assignments.GetMy;
+using QuranSchool.Application.Features.Assignments.GetTeaching;
 using QuranSchool.Application.Features.Submissions;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Infrastructure.Persistence;
@@ -20,6 +22,7 @@ public class AssignmentRepository : IAssignmentRepository
     {
         return await _dbContext.Assignments
             .Include(a => a.Allocation)
+            .Include(a => a.Files)
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
     }
 
@@ -53,13 +56,42 @@ public class AssignmentRepository : IAssignmentRepository
                         s.Files
                             .Where(f => !f.IsDeleted)
                             .OrderBy(f => f.CreatedAt)
-                            .Select(f => new SubmissionFileResponse(f.Id, f.FileName, f.ContentType, f.SizeInBytes))
+                            .Select(f => new StoredFileResponse(f.Id, f.FileName, f.ContentType, f.SizeInBytes))
                             .ToList(),
                         s.Grade,
                         s.Remarks,
                         s.CreatedAt))
                     .FirstOrDefault(),
-                a.Allocation.Teacher.PhotoId))
+                a.Allocation.Teacher.PhotoId,
+                a.DescriptionFormat,
+                a.Files
+                    .Where(f => !f.IsDeleted)
+                    .OrderBy(f => f.CreatedAt)
+                    .Select(f => new StoredFileResponse(f.Id, f.FileName, f.ContentType, f.SizeInBytes))
+                    .ToList()))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<TeachingAssignmentResponse>> GetForTeacherAsync(Guid teacherId, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Assignments
+            .Where(a => a.Allocation!.TeacherId == teacherId)
+            .OrderByDescending(a => a.CreatedAt)
+            .Select(a => new TeachingAssignmentResponse(
+                a.Id,
+                a.AllocationId,
+                a.Allocation!.Class!.Name,
+                a.Allocation.Subject!.Name,
+                a.Title,
+                a.Description,
+                a.DescriptionFormat,
+                a.DueDate,
+                a.CreatedAt,
+                a.Files
+                    .Where(f => !f.IsDeleted)
+                    .OrderBy(f => f.CreatedAt)
+                    .Select(f => new StoredFileResponse(f.Id, f.FileName, f.ContentType, f.SizeInBytes))
+                    .ToList()))
             .ToListAsync(cancellationToken);
     }
 

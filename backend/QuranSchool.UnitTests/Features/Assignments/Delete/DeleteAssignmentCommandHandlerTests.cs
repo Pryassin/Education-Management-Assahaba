@@ -1,6 +1,7 @@
 using FluentAssertions;
 using NSubstitute;
 using Xunit;
+using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Application.Features.Assignments.Delete;
 using QuranSchool.Domain.Entities;
@@ -11,12 +12,13 @@ namespace QuranSchool.UnitTests.Features.Assignments.Delete;
 public class DeleteAssignmentCommandHandlerTests
 {
     private readonly IAssignmentRepository _assignmentRepositoryMock;
+    private readonly IUserContext _userContextMock = Substitute.For<IUserContext>();
     private readonly DeleteAssignmentCommandHandler _handler;
 
     public DeleteAssignmentCommandHandlerTests()
     {
         _assignmentRepositoryMock = Substitute.For<IAssignmentRepository>();
-        _handler = new DeleteAssignmentCommandHandler(_assignmentRepositoryMock);
+        _handler = new DeleteAssignmentCommandHandler(_assignmentRepositoryMock, _userContextMock);
     }
 
     [Fact]
@@ -42,6 +44,8 @@ public class DeleteAssignmentCommandHandlerTests
         var command = new DeleteAssignmentCommand(Guid.NewGuid());
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
         var assignment = Assignment.Create(allocation.Id, "T", "D", DateOnly.FromDateTime(DateTime.Now)).Value;
+        assignment.Allocation = allocation;
+        _userContextMock.UserId.Returns(allocation.TeacherId);
         
         _assignmentRepositoryMock.GetByIdAsync(command.AssignmentId, Arg.Any<CancellationToken>())
             .Returns(assignment);

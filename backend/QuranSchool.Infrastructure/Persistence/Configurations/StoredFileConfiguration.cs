@@ -20,5 +20,10 @@ public class StoredFileConfiguration : IEntityTypeConfiguration<StoredFile>
             .WithMany(s => s.Files)
             .HasForeignKey(f => f.SubmissionId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(f => f.Assignment)
+            .WithMany(a => a.Files)
+            .HasForeignKey(f => f.AssignmentId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
