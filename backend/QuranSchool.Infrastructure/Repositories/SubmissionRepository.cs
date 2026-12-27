@@ -32,6 +32,18 @@ public class SubmissionRepository : ISubmissionRepository
     {
         return await _dbContext.Submissions
             .Where(s => s.AssignmentId == assignmentId)
+            .Include(s => s.Assignment)
+            .Include(s => s.Student)
+            .Include(s => s.Files)
+            .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<Submission>> GetByAllocationIdAsync(Guid allocationId, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Submissions
+            .Where(s => s.Assignment!.AllocationId == allocationId)
+            .Include(s => s.Assignment)
             .Include(s => s.Student)
             .Include(s => s.Files)
             .OrderByDescending(s => s.CreatedAt)

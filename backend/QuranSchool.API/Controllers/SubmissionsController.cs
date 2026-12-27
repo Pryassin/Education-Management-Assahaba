@@ -3,9 +3,11 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
+using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Features.Submissions;
 using QuranSchool.Application.Features.Submissions.Create;
 using QuranSchool.Application.Features.Submissions.GetByAssignment;
+using QuranSchool.Application.Features.Submissions.GetByGroup;
 using QuranSchool.Application.Features.Submissions.Grade;
 
 namespace QuranSchool.API.Controllers;
@@ -15,10 +17,12 @@ namespace QuranSchool.API.Controllers;
 public class SubmissionsController : ApiController
 {
     private readonly ISender _sender;
+    private readonly IUserContext _userContext;
 
-    public SubmissionsController(ISender sender)
+    public SubmissionsController(ISender sender, IUserContext userContext)
     {
         _sender = sender;
+        _userContext = userContext;
     }
 
     /// <summary>
@@ -68,6 +72,24 @@ public class SubmissionsController : ApiController
     public async Task<IActionResult> GetByAssignment(Guid assignmentId, CancellationToken cancellationToken)
     {
         var query = new GetSubmissionsByAssignmentQuery(assignmentId);
+        var result = await _sender.Send(query, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Retrieves what the students of one of the authenticated teacher's groups sent.
+    /// </summary>
+    /// <param name="allocationId">The ID of the group.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A list of submissions, the newest first.</returns>
+    [Authorize(Roles = RoleNames.Teacher)]
+    [HttpGet(ApiRoutes.Submissions.ByGroup)]
+    [ProducesResponseType(typeof(List<AssignmentSubmissionResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetByGroup(Guid allocationId, CancellationToken cancellationToken)
+    {
+        var query = new GetSubmissionsByGroupQuery(allocationId, _userContext.UserId);
         var result = await _sender.Send(query, cancellationToken);
         return HandleResult(result);
     }

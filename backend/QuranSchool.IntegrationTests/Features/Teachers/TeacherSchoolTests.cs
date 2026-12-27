@@ -106,6 +106,34 @@ public class TeacherSchoolTests : FunctionalTest
     }
 
     [Fact]
+    public async Task Teacher_ShouldSeeTheHomeworkOfTheirGroup_AndChangeAGrade()
+    {
+        await ArrangeAsync();
+        await LoginAsync("teacher2");
+        (await HttpClient.GetAsync($"api/submissions/group/{_groupId}")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+
+        await LoginAsync("teacher1");
+        (await HttpClient.GetAsync($"api/submissions/group/{Guid.NewGuid()}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        var homework = await GetHomeworkAsync();
+        (homework.AssignmentTitle, homework.StudentName, homework.AnswerText, homework.Grade)
+            .Should().Be(("Homework", "Student 1", "Answer", null));
+
+        foreach (var grade in new[] { 60, 85.5m })
+        {
+            (await HttpClient.PostAsJsonAsync(
+                $"api/submissions/{homework.Id}/grade", new GradeSubmissionRequest(grade, "Good")))
+                .StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        (await GetHomeworkAsync()).Grade.Should().Be(85.5m);
+        var groups = await HttpClient.GetFromJsonAsync<List<TeacherGroupResponse>>("api/allocations/my");
+        groups!.Single().HomeworkToGrade.Should().Be(0);
+    }
+
+    private async Task<AssignmentSubmissionResponse> GetHomeworkAsync() =>
+        (await HttpClient.GetFromJsonAsync<List<AssignmentSubmissionResponse>>($"api/submissions/group/{_groupId}"))!.Single();
+
+    [Fact]
     public async Task Teacher_ShouldBeAbleToAskForDeletion()
     {
         await ArrangeAsync();

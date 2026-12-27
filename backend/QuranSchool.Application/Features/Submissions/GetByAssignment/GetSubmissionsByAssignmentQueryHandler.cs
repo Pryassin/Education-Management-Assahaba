@@ -45,21 +45,6 @@ public sealed class GetSubmissionsByAssignmentQueryHandler
 
         var submissions = await _submissionRepository.GetByAssignmentIdAsync(request.AssignmentId, cancellationToken);
 
-        return submissions
-            .Select(s => new AssignmentSubmissionResponse(
-                s.Id,
-                s.StudentId,
-                s.Student?.FullName ?? string.Empty,
-                s.AnswerTitle,
-                s.AnswerText,
-                s.AnswerFormat,
-                s.Files
-                    .OrderBy(f => f.CreatedAt)
-                    .Select(f => new SubmissionFileResponse(f.Id, f.FileName, f.ContentType, f.SizeInBytes))
-                    .ToList(),
-                s.Grade,
-                s.Remarks,
-                s.CreatedAt))
-            .ToList();
+        return submissions.ConvertAll(AssignmentSubmissionResponse.From);
     }
 }
