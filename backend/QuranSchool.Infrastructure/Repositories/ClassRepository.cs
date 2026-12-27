@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuranSchool.Application.Abstractions.Persistence;
+using QuranSchool.Application.Features.Classes.GetMy;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Infrastructure.Persistence;
 
@@ -22,6 +23,26 @@ public class ClassRepository : IClassRepository
     public async Task<List<Class>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _dbContext.Classes.ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<StudentClassResponse>> GetForStudentAsync(Guid studentId, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Classes
+            .Where(c => _dbContext.Enrollments.Any(e => e.StudentId == studentId && e.ClassId == c.Id))
+            .OrderBy(c => c.Name)
+            .Select(c => new StudentClassResponse(
+                c.Id,
+                c.Name,
+                _dbContext.Allocations
+                    .Where(a => a.ClassId == c.Id)
+                    .OrderBy(a => a.Subject!.Name)
+                    .Select(a => new CourseResponse(
+                        a.Id,
+                        a.Subject!.Name,
+                        a.Subject.Description,
+                        a.Teacher!.FullName))
+                    .ToList()))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task AddAsync(Class @class, CancellationToken cancellationToken = default)

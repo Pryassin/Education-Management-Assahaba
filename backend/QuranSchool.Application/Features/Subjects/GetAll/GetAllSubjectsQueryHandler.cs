@@ -26,7 +26,7 @@ public sealed class GetAllSubjectsQueryHandler : IRequestHandler<GetAllSubjectsQ
 
         var subjects = await _subjectRepository.GetAllAsync(cancellationToken);
 
-        response = subjects.Select(s => new SubjectResponse(s.Id, s.Name)).ToList();
+        response = subjects.Select(s => new SubjectResponse(s.Id, s.Name, s.Description)).ToList();
 
         _cache.Set(CacheKeys.Subjects, response, TimeSpan.FromMinutes(30));
 

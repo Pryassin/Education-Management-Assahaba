@@ -60,7 +60,7 @@ public class SubjectsController : ApiController
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(Guid subjectId, [FromBody] UpdateSubjectRequest request, CancellationToken cancellationToken)
     {
-        var command = new Application.Features.Subjects.Update.UpdateSubjectCommand(subjectId, request.Name);
+        var command = new Application.Features.Subjects.Update.UpdateSubjectCommand(subjectId, request.Name, request.Description);
         var result = await _sender.Send(command, cancellationToken);
         return HandleResult(result);
     }
@@ -83,4 +83,4 @@ public class SubjectsController : ApiController
     }
 }
 
-public record UpdateSubjectRequest(string Name);
+public record UpdateSubjectRequest(string Name, string? Description = null);

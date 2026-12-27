@@ -13,17 +13,20 @@ public sealed class DownloadFileQueryHandler : IRequestHandler<DownloadFileQuery
 {
     private readonly IFileStorage _fileStorage;
     private readonly IStoredFileRepository _fileRepository;
+    private readonly INewsRepository _newsRepository;
     private readonly IUserRepository _userRepository;
     private readonly IUserContext _userContext;
 
     public DownloadFileQueryHandler(
         IFileStorage fileStorage,
         IStoredFileRepository fileRepository,
+        INewsRepository newsRepository,
         IUserRepository userRepository,
         IUserContext userContext)
     {
         _fileStorage = fileStorage;
         _fileRepository = fileRepository;
+        _newsRepository = newsRepository;
         _userRepository = userRepository;
         _userContext = userContext;
     }
@@ -58,7 +61,12 @@ public sealed class DownloadFileQueryHandler : IRequestHandler<DownloadFileQuery
             return false;
         }
 
-        return file.OwnerId == user.Id || user.Role switch
+        if (file.OwnerId == user.Id || await _newsRepository.IsNewsImageAsync(file.Id, cancellationToken))
+        {
+            return true;
+        }
+
+        return user.Role switch
         {
             UserRole.Admin => true,
             UserRole.Teacher => await _fileRepository.IsSubmittedToTeacherAsync(file.Id, user.Id, cancellationToken),

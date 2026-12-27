@@ -20,6 +20,7 @@ public static class ApiRoutes
     public static class Classes
     {
         public const string BaseRoute = $"{Base}/classes";
+        public const string My = "my";
     }
 
     public static class Subjects
@@ -55,6 +56,17 @@ public static class ApiRoutes
         public const string BaseRoute = $"{Base}/attendance";
         public const string Mark = "mark";
         public const string My = "my";
+    }
+
+    public static class Lessons
+    {
+        public const string BaseRoute = $"{Base}/lessons";
+        public const string My = "my";
+    }
+
+    public static class News
+    {
+        public const string BaseRoute = $"{Base}/news";
     }
 
     public static class Parents

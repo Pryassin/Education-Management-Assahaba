@@ -275,6 +275,79 @@ and the files must be their own and not submitted before.
 
 ---
 
+### Get My Classes
+
+**GET** `/classes/my`
+
+The `id` of a course is its allocation ID.
+
+```json
+[
+  {
+    "id": "uuid",
+    "name": "string",
+    "courses": [
+      {
+        "id": "uuid",
+        "subjectName": "string",
+        "description": "string (optional)",
+        "teacherName": "string"
+      }
+    ]
+  }
+]
+```
+
+---
+
+### Get My Lessons
+
+**GET** `/lessons/my`
+
+Lessons take place every week. `day` is 0 for Sunday to 6 for Saturday.
+
+```json
+[
+  {
+    "id": "uuid",
+    "day": 1,
+    "startTime": "09:00:00",
+    "endTime": "10:00:00",
+    "className": "string",
+    "subjectName": "string",
+    "teacherName": "string"
+  }
+]
+```
+
+Admins add lessons with **POST** `/lessons` (`allocationId`, `day`, `startTime`, `endTime`) and remove them with
+**DELETE** `/lessons/{lessonId}`.
+
+---
+
+### Get News
+
+**GET** `/news`
+
+For every logged in user, the newest first. Open an image with **GET** `/files/{imageId}`.
+
+```json
+[
+  {
+    "id": "uuid",
+    "title": "string",
+    "content": "string",
+    "imageId": "uuid (optional)",
+    "createdAt": "timestamp"
+  }
+]
+```
+
+Admins publish news with **POST** `/news` (`title`, `content`, optional `imageId` of an uploaded image) and remove it with
+**DELETE** `/news/{newsId}`.
+
+---
+
 ### Get My Attendance
 
 **GET** `/attendance/my`

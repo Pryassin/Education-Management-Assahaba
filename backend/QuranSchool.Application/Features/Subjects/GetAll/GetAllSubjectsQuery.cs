@@ -5,4 +5,4 @@ namespace QuranSchool.Application.Features.Subjects.GetAll;
 
 public record GetAllSubjectsQuery() : IRequest<Result<List<SubjectResponse>>>;
 
-public record SubjectResponse(Guid Id, string Name);
+public record SubjectResponse(Guid Id, string Name, string? Description = null);

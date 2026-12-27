@@ -86,6 +86,21 @@ public static class DomainErrors
         public static readonly Error EmptyName = Error.Validation("File.EmptyName", "File name cannot be empty.");
     }
 
+    public static class Lesson
+    {
+        public static readonly Error NotFound = Error.NotFound("Lesson.NotFound", "Lesson not found.");
+        public static readonly Error EmptyAllocationId = Error.Validation("Lesson.EmptyAllocationId", "Allocation ID cannot be empty.");
+        public static readonly Error InvalidTime = Error.Validation("Lesson.InvalidTime", "A lesson must end after it starts.");
+    }
+
+    public static class News
+    {
+        public static readonly Error NotFound = Error.NotFound("News.NotFound", "News not found.");
+        public static readonly Error EmptyTitle = Error.Validation("News.EmptyTitle", "News title cannot be empty.");
+        public static readonly Error EmptyContent = Error.Validation("News.EmptyContent", "News content cannot be empty.");
+        public static readonly Error InvalidImage = Error.Validation("News.InvalidImage", "The image does not exist or cannot be used for news.");
+    }
+
     public static class AttendanceSession
     {
         public static readonly Error NotFound = Error.NotFound("AttendanceSession.NotFound", "Attendance session not found.");

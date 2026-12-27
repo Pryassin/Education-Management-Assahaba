@@ -25,6 +25,16 @@ public class SubjectTests
     }
 
     [Fact]
+    public void Update_ShouldKeepTheDescription_WhenNoneIsGiven()
+    {
+        var subject = Subject.Create("Name", "Description").Value;
+        subject.Update("New name");
+        subject.Description.Should().Be("Description");
+        subject.Update("New name", "New description");
+        subject.Description.Should().Be("New description");
+    }
+
+    [Fact]
     public void PrivateConstructor_ShouldExist()
     {
         var type = typeof(Subject);

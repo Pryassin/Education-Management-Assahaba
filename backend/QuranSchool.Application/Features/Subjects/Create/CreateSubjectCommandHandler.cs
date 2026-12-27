@@ -26,7 +26,7 @@ public sealed class CreateSubjectCommandHandler : IRequestHandler<CreateSubjectC
             return Result<Guid>.Failure(DomainErrors.Subject.DuplicateName);
         }
 
-        var subjectResult = Subject.Create(request.Name);
+        var subjectResult = Subject.Create(request.Name, request.Description);
 
         if (subjectResult.IsFailure)
         {

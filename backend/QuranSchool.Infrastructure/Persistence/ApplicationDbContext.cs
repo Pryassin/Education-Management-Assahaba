@@ -27,6 +27,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<Assignment> Assignments { get; set; }
     public DbSet<Submission> Submissions { get; set; }
     public DbSet<StoredFile> StoredFiles { get; set; }
+    public DbSet<Lesson> Lessons { get; set; }
+    public DbSet<NewsItem> News { get; set; }
     public DbSet<AttendanceSession> AttendanceSessions { get; set; }
     public DbSet<AttendanceRecord> AttendanceRecords { get; set; }
 

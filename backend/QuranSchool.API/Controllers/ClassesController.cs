@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
 using QuranSchool.Application.Features.Classes.Create;
+using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Features.Classes.GetAll;
+using QuranSchool.Application.Features.Classes.GetMy;
 
 namespace QuranSchool.API.Controllers;
 
@@ -12,10 +14,12 @@ namespace QuranSchool.API.Controllers;
 public class ClassesController : ApiController
 {
     private readonly ISender _sender;
+    private readonly IUserContext _userContext;
 
-    public ClassesController(ISender sender)
+    public ClassesController(ISender sender, IUserContext userContext)
     {
         _sender = sender;
+        _userContext = userContext;
     }
 
     /// <summary>
@@ -44,6 +48,20 @@ public class ClassesController : ApiController
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new GetAllClassesQuery(), cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Retrieves the classes of the authenticated student, with their subjects and teachers.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A list of classes.</returns>
+    [Authorize(Roles = RoleNames.Student)]
+    [HttpGet(ApiRoutes.Classes.My)]
+    [ProducesResponseType(typeof(List<StudentClassResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMyClasses(CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetMyClassesQuery(_userContext.UserId), cancellationToken);
         return HandleResult(result);
     }
 

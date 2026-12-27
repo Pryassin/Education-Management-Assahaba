@@ -44,7 +44,7 @@ public class FilesController : ApiController
     }
 
     /// <summary>
-    /// Downloads a file. Allowed for its owner, their parents, the teacher it was sent to, and admins.
+    /// Downloads a file. News images are for everybody; other files for their owner, their parents, the teacher it was sent to, and admins.
     /// </summary>
     /// <param name="fileId">The ID of the file.</param>
     /// <param name="cancellationToken">Cancellation token.</param>

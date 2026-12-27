@@ -32,7 +32,7 @@ public sealed class UpdateSubjectCommandHandler : IRequestHandler<UpdateSubjectC
             return Result.Failure(DomainErrors.Subject.DuplicateName);
         }
 
-        var result = subject.Update(request.Name);
+        var result = subject.Update(request.Name, request.Description);
         if (result.IsFailure)
         {
             return result;
