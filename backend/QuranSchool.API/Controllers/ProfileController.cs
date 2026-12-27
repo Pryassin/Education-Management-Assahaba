@@ -70,11 +70,11 @@ public class ProfileController : ApiController
     }
 
     /// <summary>
-    /// Asks to delete the account of the authenticated student. An admin has to accept it.
+    /// Asks to delete the account of the authenticated student or teacher. An admin has to accept it.
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Success if the request was saved.</returns>
-    [Authorize(Roles = RoleNames.Student)]
+    [Authorize(Roles = RoleNames.StudentOrTeacher)]
     [HttpPost(ApiRoutes.Profile.DeletionRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public Task<IActionResult> RequestDeletion(CancellationToken cancellationToken) =>
@@ -85,7 +85,7 @@ public class ProfileController : ApiController
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>Success if there is no request anymore.</returns>
-    [Authorize(Roles = RoleNames.Student)]
+    [Authorize(Roles = RoleNames.StudentOrTeacher)]
     [HttpDelete(ApiRoutes.Profile.DeletionRequest)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public Task<IActionResult> CancelDeletion(CancellationToken cancellationToken) =>

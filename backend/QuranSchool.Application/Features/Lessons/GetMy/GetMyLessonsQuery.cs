@@ -11,6 +11,7 @@ public record LessonResponse(
     TimeOnly EndTime,
     string ClassName,
     string SubjectName,
-    string TeacherName);
+    string TeacherName,
+    Guid? TeacherPhotoId);
 
-public record GetMyLessonsQuery(Guid StudentId) : IRequest<Result<List<LessonResponse>>>;
+public record GetMyLessonsQuery(Guid UserId) : IRequest<Result<List<LessonResponse>>>;

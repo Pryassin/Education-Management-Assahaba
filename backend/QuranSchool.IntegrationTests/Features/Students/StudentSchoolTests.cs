@@ -76,7 +76,7 @@ public class StudentSchoolTests : FunctionalTest
         var classes = await HttpClient.GetFromJsonAsync<List<StudentClassResponse>>("api/classes/my");
         var myClass = classes.Should().ContainSingle().Subject;
         myClass.Name.Should().Be("Class A");
-        myClass.Courses.Should().Equal(new CourseResponse(_allocationId, "Tajweed", "How to recite.", "Teacher One"));
+        myClass.Courses.Should().Equal(new CourseResponse(_allocationId, "Tajweed", "How to recite.", "Teacher One", null));
 
         var lessons = await HttpClient.GetFromJsonAsync<List<LessonResponse>>("api/lessons/my");
         lessons!.Select(l => (l.Day, l.StartTime)).Should().Equal(

@@ -40,7 +40,8 @@ public class ClassRepository : IClassRepository
                         a.Id,
                         a.Subject!.Name,
                         a.Subject.Description,
-                        a.Teacher!.FullName))
+                        a.Teacher!.FullName,
+                        a.Teacher.PhotoId))
                     .ToList()))
             .ToListAsync(cancellationToken);
     }

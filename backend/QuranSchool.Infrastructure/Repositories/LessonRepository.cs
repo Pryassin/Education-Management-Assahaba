@@ -20,11 +20,11 @@ public class LessonRepository : ILessonRepository
         return await _dbContext.Lessons.FirstOrDefaultAsync(l => l.Id == id, cancellationToken);
     }
 
-    public async Task<List<LessonResponse>> GetForStudentAsync(Guid studentId, CancellationToken cancellationToken = default)
+    public async Task<List<LessonResponse>> GetForUserAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Lessons
-            .Where(l => _dbContext.Enrollments.Any(e =>
-                e.StudentId == studentId && e.ClassId == l.Allocation!.ClassId))
+            .Where(l => l.Allocation!.TeacherId == userId || _dbContext.Enrollments.Any(e =>
+                e.StudentId == userId && e.ClassId == l.Allocation!.ClassId))
             .OrderBy(l => l.Day)
             .ThenBy(l => l.StartTime)
             .Select(l => new LessonResponse(
@@ -34,7 +34,8 @@ public class LessonRepository : ILessonRepository
                 l.EndTime,
                 l.Allocation!.Class!.Name,
                 l.Allocation.Subject!.Name,
-                l.Allocation.Teacher!.FullName))
+                l.Allocation.Teacher!.FullName,
+                l.Allocation.Teacher.PhotoId))
             .ToListAsync(cancellationToken);
     }
 

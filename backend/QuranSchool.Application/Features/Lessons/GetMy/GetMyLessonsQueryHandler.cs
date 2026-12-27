@@ -15,6 +15,6 @@ public sealed class GetMyLessonsQueryHandler : IRequestHandler<GetMyLessonsQuery
 
     public async Task<Result<List<LessonResponse>>> Handle(GetMyLessonsQuery request, CancellationToken cancellationToken)
     {
-        return await _lessonRepository.GetForStudentAsync(request.StudentId, cancellationToken);
+        return await _lessonRepository.GetForUserAsync(request.UserId, cancellationToken);
     }
 }

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuranSchool.Application.Abstractions.Persistence;
+using QuranSchool.Application.Features.Allocations.GetMy;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Infrastructure.Persistence;
 
@@ -39,6 +40,33 @@ public class AllocationRepository : IAllocationRepository
             .Include(a => a.Subject)
             .Where(a => a.TeacherId == teacherId)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<TeacherGroupResponse>> GetGroupsOfTeacherAsync(Guid teacherId, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Allocations
+            .Where(a => a.TeacherId == teacherId)
+            .OrderBy(a => a.Class!.Name)
+            .ThenBy(a => a.Subject!.Name)
+            .Select(a => new TeacherGroupResponse(
+                a.Id,
+                a.Class!.Name,
+                a.Subject!.Name,
+                _dbContext.Submissions.Count(s => s.Assignment!.AllocationId == a.Id && s.Grade == null),
+                _dbContext.Enrollments
+                    .Where(e => e.ClassId == a.ClassId)
+                    .OrderBy(e => e.Student!.FullName)
+                    .Select(e => new GroupStudentResponse(e.StudentId, e.Student!.FullName, e.Student.PhotoId))
+                    .ToList()))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<bool> IsStudentOfTeacherAsync(Guid studentId, Guid teacherId, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Allocations.AnyAsync(
+            a => a.TeacherId == teacherId &&
+                _dbContext.Enrollments.Any(e => e.ClassId == a.ClassId && e.StudentId == studentId),
+            cancellationToken);
     }
 
     public async Task AddAsync(Allocation allocation, CancellationToken cancellationToken = default)

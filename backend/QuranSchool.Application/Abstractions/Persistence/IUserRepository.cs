@@ -7,6 +7,8 @@ namespace QuranSchool.Application.Abstractions.Persistence;
 public interface IUserRepository
 {
     Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    /// <summary>The user whose profile photo is this file.</summary>
+    Task<User?> GetByPhotoIdAsync(Guid photoId, CancellationToken cancellationToken = default);
     Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default);
     Task AddAsync(User user, CancellationToken cancellationToken = default);
     Task UpdateAsync(User user, CancellationToken cancellationToken = default);

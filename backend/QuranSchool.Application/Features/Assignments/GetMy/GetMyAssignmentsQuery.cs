@@ -14,7 +14,8 @@ public record AssignmentResponse(
     string SubjectName,
     string ClassName,
     string TeacherName,
-    SubmissionResponse? Submission);
+    SubmissionResponse? Submission,
+    Guid? TeacherPhotoId = null);
 
 /// <param name="ParentId">Set when a parent asks. The list is empty if the student is not their child.</param>
 public record GetMyAssignmentsQuery(Guid StudentId, Guid? ParentId = null) : IRequest<Result<List<AssignmentResponse>>>;

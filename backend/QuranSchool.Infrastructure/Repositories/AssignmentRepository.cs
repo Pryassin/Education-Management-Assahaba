@@ -58,7 +58,8 @@ public class AssignmentRepository : IAssignmentRepository
                         s.Grade,
                         s.Remarks,
                         s.CreatedAt))
-                    .FirstOrDefault()))
+                    .FirstOrDefault(),
+                a.Allocation.Teacher.PhotoId))
             .ToListAsync(cancellationToken);
     }
 

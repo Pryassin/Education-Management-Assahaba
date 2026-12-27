@@ -6,7 +6,8 @@ namespace QuranSchool.Application.Abstractions.Persistence;
 public interface ILessonRepository
 {
     Task<Lesson?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
-    Task<List<LessonResponse>> GetForStudentAsync(Guid studentId, CancellationToken cancellationToken = default);
+    /// <summary>The weekly lessons a student follows or a teacher gives, by day and time.</summary>
+    Task<List<LessonResponse>> GetForUserAsync(Guid userId, CancellationToken cancellationToken = default);
     Task AddAsync(Lesson lesson, CancellationToken cancellationToken = default);
     Task DeleteAsync(Lesson lesson, CancellationToken cancellationToken = default);
 }

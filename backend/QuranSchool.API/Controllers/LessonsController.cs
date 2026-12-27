@@ -23,11 +23,11 @@ public class LessonsController : ApiController
     }
 
     /// <summary>
-    /// Retrieves the weekly lessons of the authenticated student, by day and time.
+    /// Retrieves the weekly lessons of the authenticated student or teacher, by day and time.
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A list of lessons.</returns>
-    [Authorize(Roles = RoleNames.Student)]
+    [Authorize(Roles = RoleNames.StudentOrTeacher)]
     [HttpGet(ApiRoutes.Lessons.My)]
     [ProducesResponseType(typeof(List<LessonResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMyLessons(CancellationToken cancellationToken)

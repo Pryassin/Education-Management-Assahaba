@@ -23,7 +23,8 @@ public sealed class GetMyAttendanceQueryHandler : IRequestHandler<GetMyAttendanc
             r.AttendanceSession.Allocation!.Class!.Name,
             r.AttendanceSession.Allocation!.Subject!.Name,
             r.AttendanceSession.Allocation!.Teacher!.FullName,
-            r.Status)).ToList();
+            r.Status,
+            r.AttendanceSession.Allocation!.Teacher!.PhotoId)).ToList();
 
         return response;
     }

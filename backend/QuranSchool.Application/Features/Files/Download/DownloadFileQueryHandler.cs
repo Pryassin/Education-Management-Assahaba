@@ -15,6 +15,7 @@ public sealed class DownloadFileQueryHandler : IRequestHandler<DownloadFileQuery
     private readonly IStoredFileRepository _fileRepository;
     private readonly INewsRepository _newsRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IAllocationRepository _allocationRepository;
     private readonly IUserContext _userContext;
 
     public DownloadFileQueryHandler(
@@ -22,12 +23,14 @@ public sealed class DownloadFileQueryHandler : IRequestHandler<DownloadFileQuery
         IStoredFileRepository fileRepository,
         INewsRepository newsRepository,
         IUserRepository userRepository,
+        IAllocationRepository allocationRepository,
         IUserContext userContext)
     {
         _fileStorage = fileStorage;
         _fileRepository = fileRepository;
         _newsRepository = newsRepository;
         _userRepository = userRepository;
+        _allocationRepository = allocationRepository;
         _userContext = userContext;
     }
 
@@ -61,7 +64,8 @@ public sealed class DownloadFileQueryHandler : IRequestHandler<DownloadFileQuery
             return false;
         }
 
-        if (file.OwnerId == user.Id || await _newsRepository.IsNewsImageAsync(file.Id, cancellationToken))
+        if (file.OwnerId == user.Id || await _newsRepository.IsNewsImageAsync(file.Id, cancellationToken) ||
+            await IsVisiblePhotoAsync(file, user, cancellationToken))
         {
             return true;
         }
@@ -71,6 +75,19 @@ public sealed class DownloadFileQueryHandler : IRequestHandler<DownloadFileQuery
             UserRole.Admin => true,
             UserRole.Teacher => await _fileRepository.IsSubmittedToTeacherAsync(file.Id, user.Id, cancellationToken),
             UserRole.Parent => await _userRepository.IsParentLinkedAsync(user.Id, file.OwnerId, cancellationToken),
+            _ => false
+        };
+    }
+
+    /// <summary>Everybody can see the photo of a teacher, and teachers the photos of their students.</summary>
+    private async Task<bool> IsVisiblePhotoAsync(StoredFile file, User user, CancellationToken cancellationToken)
+    {
+        var owner = await _userRepository.GetByPhotoIdAsync(file.Id, cancellationToken);
+        return owner?.Role switch
+        {
+            UserRole.Teacher => true,
+            UserRole.Student => user.Role == UserRole.Teacher &&
+                await _allocationRepository.IsStudentOfTeacherAsync(owner.Id, user.Id, cancellationToken),
             _ => false
         };
     }

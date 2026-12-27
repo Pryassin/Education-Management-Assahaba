@@ -2,8 +2,10 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
+using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Features.Allocations.Create;
 using QuranSchool.Application.Features.Allocations.GetAll;
+using QuranSchool.Application.Features.Allocations.GetMy;
 
 namespace QuranSchool.API.Controllers;
 
@@ -12,10 +14,12 @@ namespace QuranSchool.API.Controllers;
 public class AllocationsController : ApiController
 {
     private readonly ISender _sender;
+    private readonly IUserContext _userContext;
 
-    public AllocationsController(ISender sender)
+    public AllocationsController(ISender sender, IUserContext userContext)
     {
         _sender = sender;
+        _userContext = userContext;
     }
 
     /// <summary>
@@ -44,6 +48,20 @@ public class AllocationsController : ApiController
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
         var result = await _sender.Send(new GetAllAllocationsQuery(), cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Retrieves the groups of the authenticated teacher, with their students.
+    /// </summary>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A list of groups.</returns>
+    [Authorize(Roles = RoleNames.Teacher)]
+    [HttpGet(ApiRoutes.Allocations.My)]
+    [ProducesResponseType(typeof(List<TeacherGroupResponse>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetMyGroups(CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetMyGroupsQuery(_userContext.UserId), cancellationToken);
         return HandleResult(result);
     }
 

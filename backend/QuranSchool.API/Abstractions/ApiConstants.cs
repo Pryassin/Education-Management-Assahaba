@@ -41,6 +41,7 @@ public static class ApiRoutes
     public static class Allocations
     {
         public const string BaseRoute = $"{Base}/allocations";
+        public const string My = "my";
     }
 
     public static class Enrollments
@@ -102,4 +103,5 @@ public static class RoleNames
     public const string Student = "Student";
     public const string Parent = "Parent";
     public const string TeacherOrAdmin = "Teacher,Admin";
+    public const string StudentOrTeacher = "Student,Teacher";
 }

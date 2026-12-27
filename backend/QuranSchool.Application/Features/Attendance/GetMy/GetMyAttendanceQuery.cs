@@ -10,6 +10,7 @@ public record AttendanceResponse(
     string ClassName,
     string SubjectName,
     string TeacherName,
-    AttendanceStatus Status);
+    AttendanceStatus Status,
+    Guid? TeacherPhotoId);
 
 public record GetMyAttendanceQuery(Guid StudentId) : IRequest<Result<List<AttendanceResponse>>>;
