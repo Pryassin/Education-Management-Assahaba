@@ -64,7 +64,7 @@ public class SubmissionsControllerTests : FunctionalTest
     public async Task Submit_ShouldReturnUnauthorized_WhenNotAuthenticated()
     {
         // Act
-        var response = await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(Guid.NewGuid(), "url"));
+        var response = await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(Guid.NewGuid(), "Title", "Answer"));
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -99,7 +99,7 @@ public class SubmissionsControllerTests : FunctionalTest
         var studentToken = await AuthenticateAsync("s_sub", "Pass123!");
         SetAuthToken(studentToken);
 
-        var request = new CreateSubmissionRequest(assignmentId, "http://files.com/1");
+        var request = new CreateSubmissionRequest(assignmentId, "Title", "Answer");
 
         // Act
         var response = await HttpClient.PostAsJsonAsync("api/submissions", request);
@@ -126,7 +126,7 @@ public class SubmissionsControllerTests : FunctionalTest
 
         var studentToken = await AuthenticateAsync("s_grade", "Pass123!");
         SetAuthToken(studentToken);
-        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "url"))).Content.ReadFromJsonAsync<Guid>();
+        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "Title", "Answer"))).Content.ReadFromJsonAsync<Guid>();
 
         var teacherToken = await AuthenticateAsync("t_grade", "Pass123!");
         SetAuthToken(teacherToken);
@@ -158,7 +158,7 @@ public class SubmissionsControllerTests : FunctionalTest
 
         var studentToken = await AuthenticateAsync("s_grade_null", "Pass123!");
         SetAuthToken(studentToken);
-        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "url"))).Content.ReadFromJsonAsync<Guid>();
+        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "Title", "Answer"))).Content.ReadFromJsonAsync<Guid>();
 
         var teacherToken = await AuthenticateAsync("t_grade_null", "Pass123!");
         SetAuthToken(teacherToken);
@@ -189,7 +189,7 @@ public class SubmissionsControllerTests : FunctionalTest
 
         var studentToken = await AuthenticateAsync("s_fob_g", "Pass123!");
         SetAuthToken(studentToken);
-        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "url"))).Content.ReadFromJsonAsync<Guid>();
+        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "Title", "Answer"))).Content.ReadFromJsonAsync<Guid>();
 
         // Act
         var request = new GradeSubmissionRequest(90, "Grade");
@@ -232,7 +232,7 @@ public class SubmissionsControllerTests : FunctionalTest
 
         var studentToken = await AuthenticateAsync("s_bad", "Pass123!");
         SetAuthToken(studentToken);
-        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "url"))).Content.ReadFromJsonAsync<Guid>();
+        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "Title", "Answer"))).Content.ReadFromJsonAsync<Guid>();
 
         var teacherToken = await AuthenticateAsync("t_bad", "Pass123!");
         SetAuthToken(teacherToken);
@@ -263,7 +263,7 @@ public class SubmissionsControllerTests : FunctionalTest
 
         var studentToken = await AuthenticateAsync("s_del", "Pass123!");
         SetAuthToken(studentToken);
-        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "url"))).Content.ReadFromJsonAsync<Guid>();
+        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "Title", "Answer"))).Content.ReadFromJsonAsync<Guid>();
 
         // Act
         var response = await HttpClient.DeleteAsync($"api/submissions/{submissionId}");
@@ -315,7 +315,7 @@ public class SubmissionsControllerTests : FunctionalTest
 
         var studentToken1 = await AuthenticateAsync("s_fob_del1", "Pass123!");
         SetAuthToken(studentToken1);
-        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "url"))).Content.ReadFromJsonAsync<Guid>();
+        var submissionId = await (await HttpClient.PostAsJsonAsync("api/submissions", new CreateSubmissionRequest(assignmentId, "Title", "Answer"))).Content.ReadFromJsonAsync<Guid>();
 
         var studentToken2 = await AuthenticateAsync("s_fob_del2", "Pass123!");
         SetAuthToken(studentToken2);

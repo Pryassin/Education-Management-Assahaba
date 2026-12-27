@@ -47,6 +47,7 @@ public static class ApiRoutes
     {
         public const string BaseRoute = $"{Base}/submissions";
         public const string Grade = "{id}/grade";
+        public const string ByAssignment = "assignment/{assignmentId}";
     }
 
     public static class Attendance
@@ -68,6 +69,7 @@ public static class ApiRoutes
     {
         public const string BaseRoute = $"{Base}/files";
         public const string Upload = "upload";
+        public const string Download = "{fileId:guid}";
     }
 }
 

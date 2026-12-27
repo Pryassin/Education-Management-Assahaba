@@ -154,6 +154,9 @@ Authorization: Bearer <token>
 
 **GET** `/submissions/assignment/{assignmentId}`
 
+Teachers only see submissions for their own assignments. Each item has the student (`studentId`,
+`studentName`), the answer, `files`, `grade`, `remarks` and `submittedAt`.
+
 ---
 
 ### Grade Submission
@@ -197,12 +200,59 @@ Authorization: Bearer <token>
 
 **GET** `/assignments/my`
 
+`submission` is `null` until the student submits. The assignment is graded once `grade` is set.
+
+```json
+[
+  {
+    "id": "uuid",
+    "allocationId": "uuid",
+    "title": "string",
+    "description": "string (optional)",
+    "dueDate": "YYYY-MM-DD",
+    "createdAt": "timestamp",
+    "subjectName": "string",
+    "className": "string",
+    "teacherName": "string",
+    "submission": {
+      "id": "uuid",
+      "answerTitle": "string (optional)",
+      "answerText": "string (optional)",
+      "answerFormat": "JSON string (optional)",
+      "files": [
+        {
+          "id": "uuid",
+          "fileName": "Homework.pdf",
+          "contentType": "application/pdf",
+          "sizeInBytes": 4194304,
+          "fileUrl": "/api/files/{id}"
+        }
+      ],
+      "grade": 85,
+      "remarks": "string (optional)",
+      "submittedAt": "timestamp"
+    }
+  }
+]
+```
+
 ---
 
 ### Upload Assignment File
 
 **POST** `/files/upload`  
-`multipart/form-data`
+`multipart/form-data`, field `file`
+
+PDF, JPG or PNG, at most 10 MB. Returns the file (`id`, `fileName`, `contentType`, `sizeInBytes`,
+`fileUrl`). Send its `id` with the submission.
+
+---
+
+### Download File
+
+**GET** `/files/{id}`
+
+Allowed for the owner, their parents, the teacher it was submitted to, and admins.
 
 ---
 
@@ -213,9 +263,15 @@ Authorization: Bearer <token>
 ```json
 {
   "assignmentId": "uuid",
-  "fileUrl": "string"
+  "answerTitle": "string (optional)",
+  "answerText": "string (optional)",
+  "answerFormat": "JSON string (optional)",
+  "fileIds": ["uuid"]
 }
 ```
+
+Needs a written answer or at least one file (at most 20). The student must be enrolled in the class,
+and the files must be their own and not submitted before.
 
 ---
 

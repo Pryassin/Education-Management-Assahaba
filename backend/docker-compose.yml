@@ -14,6 +14,7 @@ services:
         condition: service_healthy
     volumes:
       - .:/src
+      - uploads_data:/app/uploads
 
   postgres:
     image: postgres:17-alpine
@@ -32,4 +33,5 @@ services:
       retries: 5
 
 volumes:
+  uploads_data:
   postgres_data:

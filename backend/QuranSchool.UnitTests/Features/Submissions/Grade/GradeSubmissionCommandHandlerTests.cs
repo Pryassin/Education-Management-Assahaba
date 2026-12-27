@@ -46,7 +46,7 @@ public class GradeSubmissionCommandHandlerTests
     public async Task Handle_ShouldReturnFailure_WhenUserNotAuthorized()
     {
         var command = new GradeSubmissionCommand(Guid.NewGuid(), 90, "Good");
-        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
         var assignment = Assignment.Create(Guid.NewGuid(), "T", "D", DateOnly.MaxValue).Value;
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
         
@@ -65,7 +65,7 @@ public class GradeSubmissionCommandHandlerTests
     public async Task Handle_ShouldReturnFailure_WhenGradeIsInvalid()
     {
         var command = new GradeSubmissionCommand(Guid.NewGuid(), 110, "Invalid");
-        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
         var assignment = Assignment.Create(Guid.NewGuid(), "T", "D", DateOnly.MaxValue).Value;
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
 
@@ -84,7 +84,7 @@ public class GradeSubmissionCommandHandlerTests
     public async Task Handle_ShouldReturnSuccess_WhenDataIsValid()
     {
         var command = new GradeSubmissionCommand(Guid.NewGuid(), 95, "Excellent");
-        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
         var assignment = Assignment.Create(Guid.NewGuid(), "T", "D", DateOnly.MaxValue).Value;
         var allocation = Allocation.Create(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid()).Value;
 

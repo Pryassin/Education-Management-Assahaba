@@ -6,4 +6,7 @@ namespace QuranSchool.Application.Features.Submissions.Create;
 public record CreateSubmissionCommand(
     Guid AssignmentId,
     Guid StudentId,
-    string FileUrl) : IRequest<Result<Guid>>;
+    string? AnswerTitle = null,
+    string? AnswerText = null,
+    string? AnswerFormat = null,
+    List<Guid>? FileIds = null) : IRequest<Result<Guid>>;

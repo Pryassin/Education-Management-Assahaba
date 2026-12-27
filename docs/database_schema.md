@@ -168,13 +168,32 @@ Table submissions {
   id uuid [pk]
   assignment_id uuid [not null]
   student_id uuid [not null]
-  file_url varchar [not null]
+  answer_title varchar(200)
+  answer_text text
+  answer_format text // JSON, optional
   grade numeric
   remarks text
 
   indexes {
-    (assignment_id, student_id) [unique]
+    (assignment_id, student_id) [unique, note: "Only rows that are not deleted"]
   }
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
+}
+
+Table stored_files {
+  id uuid [pk]
+  owner_id uuid [not null]
+  submission_id uuid // Empty until the homework is sent
+  file_name varchar(255) [not null]
+  storage_name text [not null]
+  content_type varchar(100) [not null]
+  size_in_bytes bigint [not null]
 
   // Metadata
   created_at timestamp [not null]
@@ -186,6 +205,8 @@ Table submissions {
 
 Ref: submissions.assignment_id > assignments.id
 Ref: submissions.student_id > users.id
+Ref: stored_files.owner_id > users.id
+Ref: stored_files.submission_id > submissions.id
 
 ///////////////////////
 // ATTENDANCE

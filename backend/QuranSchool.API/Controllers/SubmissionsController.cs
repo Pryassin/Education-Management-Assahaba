@@ -3,7 +3,9 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
+using QuranSchool.Application.Features.Submissions;
 using QuranSchool.Application.Features.Submissions.Create;
+using QuranSchool.Application.Features.Submissions.GetByAssignment;
 using QuranSchool.Application.Features.Submissions.Grade;
 
 namespace QuranSchool.API.Controllers;
@@ -29,6 +31,7 @@ public class SubmissionsController : ApiController
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Submit([FromBody] CreateSubmissionRequest request, CancellationToken cancellationToken)
     {
@@ -42,9 +45,30 @@ public class SubmissionsController : ApiController
         var command = new CreateSubmissionCommand(
             request.AssignmentId,
             userId,
-            request.FileUrl);
+            request.AnswerTitle,
+            request.AnswerText,
+            request.AnswerFormat,
+            request.FileIds);
 
         var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Retrieves what students sent for an assignment. Teachers only see their own assignments.
+    /// </summary>
+    /// <param name="assignmentId">The ID of the assignment.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A list of submissions.</returns>
+    [Authorize(Roles = RoleNames.TeacherOrAdmin)]
+    [HttpGet(ApiRoutes.Submissions.ByAssignment)]
+    [ProducesResponseType(typeof(List<AssignmentSubmissionResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetByAssignment(Guid assignmentId, CancellationToken cancellationToken)
+    {
+        var query = new GetSubmissionsByAssignmentQuery(assignmentId);
+        var result = await _sender.Send(query, cancellationToken);
         return HandleResult(result);
     }
 
@@ -84,5 +108,10 @@ public class SubmissionsController : ApiController
     }
 }
 
-public record CreateSubmissionRequest(Guid AssignmentId, string FileUrl);
+public record CreateSubmissionRequest(
+    Guid AssignmentId,
+    string? AnswerTitle = null,
+    string? AnswerText = null,
+    string? AnswerFormat = null,
+    List<Guid>? FileIds = null);
 public record GradeSubmissionRequest(decimal Grade, string? Remarks);

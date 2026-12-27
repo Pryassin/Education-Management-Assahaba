@@ -52,9 +52,11 @@ public class ParentsController : ApiController
     [ProducesResponseType(typeof(List<AssignmentResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetChildAssignments(Guid studentId, CancellationToken cancellationToken)
     {
-        // For MVP, we assume the parent is authorized to view this student's data 
-        // if they are linked. A more robust check could be added here.
-        var query = new GetMyAssignmentsQuery(studentId);
+        var parentIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+        if (parentIdClaim == null || !Guid.TryParse(parentIdClaim.Value, out var parentId))
+            return Unauthorized();
+
+        var query = new GetMyAssignmentsQuery(studentId, parentId);
         var result = await _sender.Send(query, cancellationToken);
         return HandleResult(result);
     }

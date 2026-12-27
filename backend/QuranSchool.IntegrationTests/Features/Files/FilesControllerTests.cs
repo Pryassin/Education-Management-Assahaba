@@ -31,9 +31,7 @@ public class FilesControllerTests : FunctionalTest
         SetAuthToken(token);
 
         using var content = new MultipartFormDataContent();
-        var fileContent = new ByteArrayContent("test file content"u8.ToArray());
-        fileContent.Headers.ContentType = MediaTypeHeaderValue.Parse("text/plain");
-        content.Add(fileContent, "file", "test.txt");
+        content.Add(new ByteArrayContent("%PDF-1.7 test"u8.ToArray()), "file", "test.pdf");
 
         // Act
         var response = await HttpClient.PostAsync("api/files/upload", content);

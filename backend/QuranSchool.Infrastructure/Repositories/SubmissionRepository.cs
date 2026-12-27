@@ -33,6 +33,7 @@ public class SubmissionRepository : ISubmissionRepository
         return await _dbContext.Submissions
             .Where(s => s.AssignmentId == assignmentId)
             .Include(s => s.Student)
+            .Include(s => s.Files)
             .OrderByDescending(s => s.CreatedAt)
             .ToListAsync(cancellationToken);
     }

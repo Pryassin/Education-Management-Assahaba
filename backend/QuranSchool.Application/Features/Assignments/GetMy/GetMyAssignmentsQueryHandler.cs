@@ -7,33 +7,24 @@ namespace QuranSchool.Application.Features.Assignments.GetMy;
 public sealed class GetMyAssignmentsQueryHandler : IRequestHandler<GetMyAssignmentsQuery, Result<List<AssignmentResponse>>>
 {
     private readonly IAssignmentRepository _assignmentRepository;
-    private readonly IEnrollmentRepository _enrollmentRepository;
+    private readonly IUserRepository _userRepository;
 
     public GetMyAssignmentsQueryHandler(
         IAssignmentRepository assignmentRepository,
-        IEnrollmentRepository enrollmentRepository)
+        IUserRepository userRepository)
     {
         _assignmentRepository = assignmentRepository;
-        _enrollmentRepository = enrollmentRepository;
+        _userRepository = userRepository;
     }
 
     public async Task<Result<List<AssignmentResponse>>> Handle(GetMyAssignmentsQuery request, CancellationToken cancellationToken)
     {
-        var enrollments = await _enrollmentRepository.GetByStudentIdAsync(request.StudentId, cancellationToken);
-        var assignments = new List<AssignmentResponse>();
-
-        foreach (var enrollment in enrollments)
+        if (request.ParentId is { } parentId &&
+            !await _userRepository.IsParentLinkedAsync(parentId, request.StudentId, cancellationToken))
         {
-            var classAssignments = await _assignmentRepository.GetByClassIdAsync(enrollment.ClassId, cancellationToken);
-            assignments.AddRange(classAssignments.Select(a => new AssignmentResponse(
-                a.Id,
-                a.AllocationId,
-                a.Title,
-                a.Description,
-                a.DueDate,
-                a.CreatedAt)));
+            return new List<AssignmentResponse>();
         }
 
-        return assignments.OrderByDescending(a => a.CreatedAt).ToList();
+        return await _assignmentRepository.GetForStudentAsync(request.StudentId, cancellationToken);
     }
 }

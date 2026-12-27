@@ -1,4 +1,5 @@
 using MediatR;
+using QuranSchool.Application.Features.Submissions;
 using QuranSchool.Domain.Abstractions;
 
 namespace QuranSchool.Application.Features.Assignments.GetMy;
@@ -9,6 +10,11 @@ public record AssignmentResponse(
     string Title,
     string? Description,
     DateOnly DueDate,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    string SubjectName,
+    string ClassName,
+    string TeacherName,
+    SubmissionResponse? Submission);
 
-public record GetMyAssignmentsQuery(Guid StudentId) : IRequest<Result<List<AssignmentResponse>>>;
+/// <param name="ParentId">Set when a parent asks. The list is empty if the student is not their child.</param>
+public record GetMyAssignmentsQuery(Guid StudentId, Guid? ParentId = null) : IRequest<Result<List<AssignmentResponse>>>;

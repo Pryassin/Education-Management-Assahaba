@@ -51,14 +51,17 @@ public class CreateSubmissionRequestTests
     {
         // Arrange
         var assignmentId = Guid.NewGuid();
-        var fileUrl = "http://test.com/file.pdf";
+        var fileId = Guid.NewGuid();
 
         // Act
-        var request = new CreateSubmissionRequest(assignmentId, fileUrl);
+        var request = new CreateSubmissionRequest(assignmentId, "Title", "Answer", "[]", [fileId]);
 
         // Assert
         request.AssignmentId.Should().Be(assignmentId);
-        request.FileUrl.Should().Be(fileUrl);
+        request.AnswerTitle.Should().Be("Title");
+        request.AnswerText.Should().Be("Answer");
+        request.AnswerFormat.Should().Be("[]");
+        request.FileIds.Should().Equal(fileId);
     }
 
     [Fact]
@@ -66,8 +69,8 @@ public class CreateSubmissionRequestTests
     {
         // Arrange
         var id = Guid.NewGuid();
-        var request1 = new CreateSubmissionRequest(id, "url");
-        var request2 = new CreateSubmissionRequest(id, "url");
+        var request1 = new CreateSubmissionRequest(id, "Title", "Answer");
+        var request2 = new CreateSubmissionRequest(id, "Title", "Answer");
         var request3 = new CreateSubmissionRequest(id, "url2");
 
         // Assert

@@ -5,11 +5,20 @@ namespace QuranSchool.Domain.Entities;
 
 public class Submission : Entity
 {
-    private Submission(Guid assignmentId, Guid studentId, string fileUrl)
+    private Submission(
+        Guid assignmentId,
+        Guid studentId,
+        string? answerTitle,
+        string? answerText,
+        string? answerFormat,
+        List<StoredFile> files)
     {
         AssignmentId = assignmentId;
         StudentId = studentId;
-        FileUrl = fileUrl;
+        AnswerTitle = answerTitle;
+        AnswerText = answerText;
+        AnswerFormat = answerFormat;
+        Files = files;
     }
 
     private Submission()
@@ -18,14 +27,25 @@ public class Submission : Entity
 
     public Guid AssignmentId { get; private set; }
     public Guid StudentId { get; private set; }
-    public string FileUrl { get; private set; } = string.Empty;
+    public string? AnswerTitle { get; private set; }
+    public string? AnswerText { get; private set; }
+
+    /// <summary>Formatting of the answer (bold, colors...) as JSON written by the app.</summary>
+    public string? AnswerFormat { get; private set; }
     public decimal? Grade { get; set; }
     public string? Remarks { get; set; }
 
     public Assignment? Assignment { get; set; }
     public User? Student { get; set; }
+    public List<StoredFile> Files { get; private set; } = [];
 
-    public static Result<Submission> Create(Guid assignmentId, Guid studentId, string fileUrl)
+    public static Result<Submission> Create(
+        Guid assignmentId,
+        Guid studentId,
+        string? answerTitle,
+        string? answerText,
+        string? answerFormat = null,
+        List<StoredFile>? files = null)
     {
         if (assignmentId == Guid.Empty)
         {
@@ -37,12 +57,12 @@ public class Submission : Entity
             return Result<Submission>.Failure(DomainErrors.Submission.EmptyStudentId);
         }
 
-        if (string.IsNullOrWhiteSpace(fileUrl))
+        if (string.IsNullOrWhiteSpace(answerText) && files is not { Count: > 0 })
         {
-            return Result<Submission>.Failure(DomainErrors.Submission.EmptyFileUrl);
+            return Result<Submission>.Failure(DomainErrors.Submission.EmptyAnswer);
         }
 
-        return new Submission(assignmentId, studentId, fileUrl);
+        return new Submission(assignmentId, studentId, answerTitle, answerText, answerFormat, files ?? []);
     }
 
     public Result GradeSubmission(decimal grade, string? remarks)

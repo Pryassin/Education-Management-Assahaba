@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using QuranSchool.Application.Abstractions.Persistence;
+using QuranSchool.Application.Features.Assignments.GetMy;
+using QuranSchool.Application.Features.Submissions;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Infrastructure.Persistence;
 
@@ -19,6 +21,45 @@ public class AssignmentRepository : IAssignmentRepository
         return await _dbContext.Assignments
             .Include(a => a.Allocation)
             .FirstOrDefaultAsync(a => a.Id == id, cancellationToken);
+    }
+
+    public async Task<List<AssignmentResponse>> GetForStudentAsync(Guid studentId, CancellationToken cancellationToken = default)
+    {
+        // Deleted rows are filtered by hand here. The automatic filter would also hide
+        // assignments whose teacher or subject was deleted.
+        return await _dbContext.Assignments
+            .IgnoreQueryFilters()
+            .Where(a => !a.IsDeleted && !a.Allocation!.IsDeleted)
+            .Where(a => _dbContext.Enrollments.Any(e =>
+                !e.IsDeleted && e.StudentId == studentId && e.ClassId == a.Allocation!.ClassId))
+            .OrderByDescending(a => a.CreatedAt)
+            .Select(a => new AssignmentResponse(
+                a.Id,
+                a.AllocationId,
+                a.Title,
+                a.Description,
+                a.DueDate,
+                a.CreatedAt,
+                a.Allocation!.Subject!.Name,
+                a.Allocation.Class!.Name,
+                a.Allocation.Teacher!.FullName,
+                _dbContext.Submissions
+                    .Where(s => !s.IsDeleted && s.AssignmentId == a.Id && s.StudentId == studentId)
+                    .Select(s => new SubmissionResponse(
+                        s.Id,
+                        s.AnswerTitle,
+                        s.AnswerText,
+                        s.AnswerFormat,
+                        s.Files
+                            .Where(f => !f.IsDeleted)
+                            .OrderBy(f => f.CreatedAt)
+                            .Select(f => new SubmissionFileResponse(f.Id, f.FileName, f.ContentType, f.SizeInBytes))
+                            .ToList(),
+                        s.Grade,
+                        s.Remarks,
+                        s.CreatedAt))
+                    .FirstOrDefault()))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<List<Assignment>> GetByClassIdAsync(Guid classId, CancellationToken cancellationToken = default)

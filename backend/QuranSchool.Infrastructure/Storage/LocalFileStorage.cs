@@ -6,21 +6,28 @@ public class LocalFileStorage : IFileStorage
 {
     private const string UploadsFolder = "uploads";
 
-    public async Task<string> SaveFileAsync(Stream fileStream, string fileName, CancellationToken cancellationToken = default)
+    private static string UploadPath => Path.Combine(Directory.GetCurrentDirectory(), UploadsFolder);
+
+    public async Task<string> SaveFileAsync(Stream fileStream, string extension, CancellationToken cancellationToken = default)
     {
-        var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), UploadsFolder);
-        
-        if (!Directory.Exists(uploadPath))
-        {
-            Directory.CreateDirectory(uploadPath);
-        }
+        Directory.CreateDirectory(UploadPath);
 
-        var uniqueFileName = $"{Guid.NewGuid()}_{fileName}";
-        var filePath = Path.Combine(uploadPath, uniqueFileName);
+        // The name sent by the user is never used on disk.
+        var storageName = $"{Guid.NewGuid()}{extension}";
 
-        using var stream = new FileStream(filePath, FileMode.Create);
+        await using var stream = new FileStream(Path.Combine(UploadPath, storageName), FileMode.CreateNew);
         await fileStream.CopyToAsync(stream, cancellationToken);
 
-        return $"/files/{uniqueFileName}";
+        return storageName;
+    }
+
+    public Stream? OpenFile(string storageName)
+    {
+        // GetFileName keeps the path inside the uploads folder.
+        var path = Path.Combine(UploadPath, Path.GetFileName(storageName));
+
+        return File.Exists(path)
+            ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)
+            : null;
     }
 }

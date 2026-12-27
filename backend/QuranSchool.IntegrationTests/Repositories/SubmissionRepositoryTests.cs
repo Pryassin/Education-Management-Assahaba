@@ -16,13 +16,13 @@ public class SubmissionRepositoryTests : BaseIntegrationTest
         var repo = new SubmissionRepository(DbContext);
         var assignment = await CreateAssignment();
         var student = await CreateStudent();
-        var submission = Submission.Create(assignment.Id, student.Id, "url").Value;
+        var submission = Submission.Create(assignment.Id, student.Id, "Title", "Answer").Value;
 
         await repo.AddAsync(submission);
 
         var result = await repo.GetByIdAsync(submission.Id);
         result.Should().NotBeNull();
-        result!.FileUrl.Should().Be("url");
+        result!.AnswerText.Should().Be("Answer");
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public class SubmissionRepositoryTests : BaseIntegrationTest
         var repo = new SubmissionRepository(DbContext);
         var assignment = await CreateAssignment();
         var student = await CreateStudent();
-        var submission = Submission.Create(assignment.Id, student.Id, "url").Value;
+        var submission = Submission.Create(assignment.Id, student.Id, "Title", "Answer").Value;
         await repo.AddAsync(submission);
 
         var result = await repo.ExistsAsync(student.Id, assignment.Id);
@@ -45,7 +45,7 @@ public class SubmissionRepositoryTests : BaseIntegrationTest
         var repo = new SubmissionRepository(DbContext);
         var assignment = await CreateAssignment();
         var student = await CreateStudent();
-        var submission = Submission.Create(assignment.Id, student.Id, "url").Value;
+        var submission = Submission.Create(assignment.Id, student.Id, "Title", "Answer").Value;
         await repo.AddAsync(submission);
 
         var result = await repo.GetByAssignmentIdAsync(assignment.Id);
@@ -59,7 +59,7 @@ public class SubmissionRepositoryTests : BaseIntegrationTest
         var repo = new SubmissionRepository(DbContext);
         var assignment = await CreateAssignment();
         var student = await CreateStudent();
-        var submission = Submission.Create(assignment.Id, student.Id, "url").Value;
+        var submission = Submission.Create(assignment.Id, student.Id, "Title", "Answer").Value;
         await repo.AddAsync(submission);
 
         submission.GradeSubmission(100, "Excellent");
@@ -75,7 +75,7 @@ public class SubmissionRepositoryTests : BaseIntegrationTest
         var repo = new SubmissionRepository(DbContext);
         var assignment = await CreateAssignment();
         var student = await CreateStudent();
-        var submission = Submission.Create(assignment.Id, student.Id, "url").Value;
+        var submission = Submission.Create(assignment.Id, student.Id, "Title", "Answer").Value;
         await repo.AddAsync(submission);
 
         await repo.DeleteAsync(submission);
@@ -95,7 +95,7 @@ public class SubmissionRepositoryTests : BaseIntegrationTest
         var repo = new SubmissionRepository(DbContext);
         var assignment = await CreateAssignment();
         var student = await CreateStudent();
-        var submission = Submission.Create(assignment.Id, student.Id, "url").Value;
+        var submission = Submission.Create(assignment.Id, student.Id, "Title", "Answer").Value;
         await repo.AddAsync(submission);
 
         var result = await repo.GetByStudentAndAssignmentAsync(student.Id, assignment.Id);

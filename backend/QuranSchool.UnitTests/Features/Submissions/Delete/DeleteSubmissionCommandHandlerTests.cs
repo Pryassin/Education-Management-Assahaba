@@ -42,7 +42,7 @@ public class DeleteSubmissionCommandHandlerTests
     public async Task Handle_ShouldReturnFailure_WhenUserNotFound()
     {
         var command = new DeleteSubmissionCommand(Guid.NewGuid());
-        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
         var userId = Guid.NewGuid();
 
         _submissionRepositoryMock.GetByIdAsync(command.SubmissionId, Arg.Any<CancellationToken>())
@@ -63,7 +63,7 @@ public class DeleteSubmissionCommandHandlerTests
         var command = new DeleteSubmissionCommand(Guid.NewGuid());
         var studentId = Guid.NewGuid();
         var otherId = Guid.NewGuid();
-        var submission = Submission.Create(Guid.NewGuid(), studentId, "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), studentId, "Title", "Answer").Value;
         var user = User.Create("u", "p", "n", UserRole.Student).Value;
         
         // Reflection to set ID for test if needed, or assume repository returns object with correct ID
@@ -90,7 +90,7 @@ public class DeleteSubmissionCommandHandlerTests
     {
         var command = new DeleteSubmissionCommand(Guid.NewGuid());
         var studentId = Guid.NewGuid();
-        var submission = Submission.Create(Guid.NewGuid(), studentId, "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), studentId, "Title", "Answer").Value;
         
         // We need to ensure the user returned by repository has ID = studentId
         // But User.Id is init-only and generated in constructor.
@@ -98,7 +98,7 @@ public class DeleteSubmissionCommandHandlerTests
         // Alternatively, we use the user's ID for the submission.
         
         var user = User.Create("u", "p", "n", UserRole.Student).Value;
-        var submissionForUser = Submission.Create(Guid.NewGuid(), user.Id, "url").Value;
+        var submissionForUser = Submission.Create(Guid.NewGuid(), user.Id, "Title", "Answer").Value;
 
         _submissionRepositoryMock.GetByIdAsync(command.SubmissionId, Arg.Any<CancellationToken>())
             .Returns(submissionForUser);

@@ -114,7 +114,7 @@ public class ClaimsTests : FunctionalTest
         SetAuthToken(token);
 
         // Act
-        var response = await HttpClient.PostAsJsonAsync("api/submissions", new { AssignmentId = Guid.NewGuid(), FileUrl = "url" });
+        var response = await HttpClient.PostAsJsonAsync("api/submissions", new { AssignmentId = Guid.NewGuid(), AnswerText = "Answer" });
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
@@ -132,7 +132,7 @@ public class ClaimsTests : FunctionalTest
         SetAuthToken(token);
 
         // Act
-        var response = await HttpClient.PostAsJsonAsync("api/submissions", new { AssignmentId = Guid.NewGuid(), FileUrl = "url" });
+        var response = await HttpClient.PostAsJsonAsync("api/submissions", new { AssignmentId = Guid.NewGuid(), AnswerText = "Answer" });
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);

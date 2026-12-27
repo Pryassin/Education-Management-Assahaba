@@ -70,8 +70,20 @@ public static class DomainErrors
         public static readonly Error AlreadySubmitted = Error.Conflict("Submission.AlreadySubmitted", "You have already submitted this assignment.");
         public static readonly Error EmptyAssignmentId = Error.Validation("Submission.EmptyAssignmentId", "Assignment ID cannot be empty.");
         public static readonly Error EmptyStudentId = Error.Validation("Submission.EmptyStudentId", "Student ID cannot be empty.");
-        public static readonly Error EmptyFileUrl = Error.Validation("Submission.EmptyFileUrl", "File URL cannot be empty.");
+        public static readonly Error EmptyAnswer = Error.Validation("Submission.EmptyAnswer", "Add a written answer or at least one file.");
+        public static readonly Error NotEnrolled = Error.Forbidden("Submission.NotEnrolled", "You are not enrolled in the class of this assignment.");
+        public static readonly Error InvalidFiles = Error.Validation("Submission.InvalidFiles", "One or more files do not exist, are not yours, or were already submitted.");
         public static readonly Error InvalidGrade = Error.Validation("Submission.InvalidGrade", "Grade must be between 0 and 100.");
+    }
+
+    public static class File
+    {
+        public static readonly Error NotFound = Error.NotFound("File.NotFound", "File not found.");
+        public static readonly Error Empty = Error.Validation("File.Empty", "The file is empty.");
+        public static readonly Error TooLarge = Error.Validation("File.TooLarge", "The file is larger than 10 MB.");
+        public static readonly Error InvalidType = Error.Validation("File.InvalidType", "Only PDF, JPG and PNG files are allowed.");
+        public static readonly Error EmptyOwnerId = Error.Validation("File.EmptyOwnerId", "Owner ID cannot be empty.");
+        public static readonly Error EmptyName = Error.Validation("File.EmptyName", "File name cannot be empty.");
     }
 
     public static class AttendanceSession

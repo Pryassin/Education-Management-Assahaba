@@ -1,32 +1,67 @@
+using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using QuranSchool.API.Abstractions;
-using QuranSchool.Application.Abstractions.Storage;
+using QuranSchool.Application.Features.Files.Download;
+using QuranSchool.Application.Features.Files.Upload;
+using QuranSchool.Application.Features.Submissions;
 
 namespace QuranSchool.API.Controllers;
 
+// One homework can have many files, so the request limit does not apply here.
 [Authorize]
+[DisableRateLimiting]
 [Route(ApiRoutes.Files.BaseRoute)]
-public class FilesController : ControllerBase
+public class FilesController : ApiController
 {
-    private readonly IFileStorage _fileStorage;
+    // Room for the multipart headers around the largest allowed file.
+    private const long MaxRequestSize = UploadFileCommandHandler.MaxSizeInBytes + 1024 * 1024;
 
-    public FilesController(IFileStorage fileStorage)
+    private readonly ISender _sender;
+
+    public FilesController(ISender sender)
     {
-        _fileStorage = fileStorage;
+        _sender = sender;
     }
 
+    /// <summary>
+    /// Uploads a PDF, JPG or PNG of at most 10 MB. Send the returned ID with the submission.
+    /// </summary>
+    /// <param name="file">The file.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The saved file.</returns>
     [HttpPost(ApiRoutes.Files.Upload)]
+    [RequestSizeLimit(MaxRequestSize)]
+    [ProducesResponseType(typeof(SubmissionFileResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Upload(IFormFile file, CancellationToken cancellationToken)
     {
-        if (file == null || file.Length == 0)
+        await using var stream = file.OpenReadStream();
+        var command = new UploadFileCommand(stream, file.FileName, file.Length);
+        var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Downloads a file. Allowed for its owner, their parents, the teacher it was sent to, and admins.
+    /// </summary>
+    /// <param name="fileId">The ID of the file.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The file.</returns>
+    [HttpGet(ApiRoutes.Files.Download)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Download(Guid fileId, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new DownloadFileQuery(fileId), cancellationToken);
+        if (result.IsFailure)
         {
-            return BadRequest("No file uploaded.");
+            return HandleResult(result);
         }
 
-        using var stream = file.OpenReadStream();
-        var fileUrl = await _fileStorage.SaveFileAsync(stream, file.FileName, cancellationToken);
-
-        return Ok(new { fileUrl });
+        Response.Headers.XContentTypeOptions = "nosniff";
+        return File(result.Value.Content, result.Value.ContentType, result.Value.FileName);
     }
 }

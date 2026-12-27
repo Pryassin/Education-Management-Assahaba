@@ -10,14 +10,14 @@ public class SubmissionTests
     [Fact]
     public void Create_ShouldReturnSuccess_WhenDataIsValid()
     {
-        var result = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "url");
+        var result = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer");
         result.IsSuccess.Should().BeTrue();
     }
 
     [Fact]
     public void Create_ShouldReturnFailure_WhenAssignmentIdIsEmpty()
     {
-        var result = Submission.Create(Guid.Empty, Guid.NewGuid(), "url");
+        var result = Submission.Create(Guid.Empty, Guid.NewGuid(), "Title", "Answer");
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(DomainErrors.Submission.EmptyAssignmentId);
     }
@@ -25,23 +25,23 @@ public class SubmissionTests
     [Fact]
     public void Create_ShouldReturnFailure_WhenStudentIdIsEmpty()
     {
-        var result = Submission.Create(Guid.NewGuid(), Guid.Empty, "url");
+        var result = Submission.Create(Guid.NewGuid(), Guid.Empty, "Title", "Answer");
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(DomainErrors.Submission.EmptyStudentId);
     }
 
     [Fact]
-    public void Create_ShouldReturnFailure_WhenFileUrlIsEmpty()
+    public void Create_ShouldReturnFailure_WhenAnswerAndFilesAreEmpty()
     {
-        var result = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "");
+        var result = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", " ");
         result.IsFailure.Should().BeTrue();
-        result.Error.Should().Be(DomainErrors.Submission.EmptyFileUrl);
+        result.Error.Should().Be(DomainErrors.Submission.EmptyAnswer);
     }
 
     [Fact]
     public void GradeSubmission_ShouldReturnFailure_WhenGradeIsBelowZero()
     {
-        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
         var result = submission.GradeSubmission(-1, "Invalid");
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(DomainErrors.Submission.InvalidGrade);
@@ -50,7 +50,7 @@ public class SubmissionTests
     [Fact]
     public void GradeSubmission_ShouldReturnSuccess_WhenGradeIsValid()
     {
-        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
         var result = submission.GradeSubmission(90, "Good");
         result.IsSuccess.Should().BeTrue();
         submission.Grade.Should().Be(90);
@@ -59,7 +59,7 @@ public class SubmissionTests
     [Fact]
     public void GradeSubmission_ShouldReturnFailure_WhenGradeIsInvalid()
     {
-        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
         var result = submission.GradeSubmission(110, "Invalid");
         result.IsFailure.Should().BeTrue();
         result.Error.Should().Be(DomainErrors.Submission.InvalidGrade);
@@ -68,7 +68,7 @@ public class SubmissionTests
     [Fact]
     public void Submission_ShouldHandleProperties()
     {
-        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "url").Value;
+        var submission = Submission.Create(Guid.NewGuid(), Guid.NewGuid(), "Title", "Answer").Value;
         var now = DateTime.UtcNow;
         submission.CreatedAt = now;
         submission.CreatedAt.Should().Be(now);
