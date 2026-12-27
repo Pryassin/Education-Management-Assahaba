@@ -9,6 +9,7 @@ using QuranSchool.Application.Features.Subjects.Create;
 using QuranSchool.Application.Features.Users.Register;
 using QuranSchool.Application.Features.Allocations.Create;
 using QuranSchool.Application.Features.Attendance.Mark;
+using QuranSchool.Application.Features.Enrollments.Create;
 using QuranSchool.Application.Features.Attendance.GetMy;
 using QuranSchool.Domain.Enums;
 using QuranSchool.IntegrationTests.Abstractions;
@@ -90,6 +91,7 @@ public class AttendanceControllerTests : FunctionalTest
         var cId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Att"))).Content.ReadFromJsonAsync<Guid>();
         var subId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Att"))).Content.ReadFromJsonAsync<Guid>();
         var aId = await (await HttpClient.PostAsJsonAsync("api/allocations", new CreateAllocationCommand(tId, cId, subId))).Content.ReadFromJsonAsync<Guid>();
+        await HttpClient.PostAsJsonAsync("api/enrollments", new CreateEnrollmentCommand(sId, cId));
 
         var teacherToken = await AuthenticateAsync("t_att", "Pass123!");
         SetAuthToken(teacherToken);
@@ -123,6 +125,7 @@ public class AttendanceControllerTests : FunctionalTest
         var cId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Att_Upd"))).Content.ReadFromJsonAsync<Guid>();
         var subId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Att_Upd"))).Content.ReadFromJsonAsync<Guid>();
         var aId = await (await HttpClient.PostAsJsonAsync("api/allocations", new CreateAllocationCommand(tId, cId, subId))).Content.ReadFromJsonAsync<Guid>();
+        await HttpClient.PostAsJsonAsync("api/enrollments", new CreateEnrollmentCommand(sId, cId));
 
         var teacherToken = await AuthenticateAsync("t_att_upd", "Pass123!");
         SetAuthToken(teacherToken);
@@ -188,6 +191,7 @@ public class AttendanceControllerTests : FunctionalTest
         var cId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Att_Del"))).Content.ReadFromJsonAsync<Guid>();
         var subId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Att_Del"))).Content.ReadFromJsonAsync<Guid>();
         var aId = await (await HttpClient.PostAsJsonAsync("api/allocations", new CreateAllocationCommand(tId, cId, subId))).Content.ReadFromJsonAsync<Guid>();
+        await HttpClient.PostAsJsonAsync("api/enrollments", new CreateEnrollmentCommand(sId, cId));
         
         var teacherToken = await AuthenticateAsync("t_att_del", "Pass123!");
         SetAuthToken(teacherToken);

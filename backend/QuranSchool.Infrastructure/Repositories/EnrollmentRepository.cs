@@ -42,4 +42,15 @@ public class EnrollmentRepository : IEnrollmentRepository
     {
         return await _dbContext.Enrollments.AnyAsync(e => e.StudentId == studentId && e.ClassId == classId, cancellationToken);
     }
+
+    public async Task<bool> AreEnrolledAsync(IEnumerable<Guid> studentIds, Guid classId, CancellationToken cancellationToken = default)
+    {
+        var ids = studentIds.Distinct().ToList();
+        var enrolledCount = await _dbContext.Enrollments
+            .Where(e => e.ClassId == classId && ids.Contains(e.StudentId))
+            .Select(e => e.StudentId)
+            .Distinct()
+            .CountAsync(cancellationToken);
+        return enrolledCount == ids.Count;
+    }
 }

@@ -11,15 +11,18 @@ public sealed class UpdateAttendanceSessionCommandHandler : IRequestHandler<Upda
 {
     private readonly IAttendanceRepository _attendanceRepository;
     private readonly IAllocationRepository _allocationRepository;
+    private readonly IEnrollmentRepository _enrollmentRepository;
     private readonly IUserContext _userContext;
 
     public UpdateAttendanceSessionCommandHandler(
         IAttendanceRepository attendanceRepository,
         IAllocationRepository allocationRepository,
+        IEnrollmentRepository enrollmentRepository,
         IUserContext userContext)
     {
         _attendanceRepository = attendanceRepository;
         _allocationRepository = allocationRepository;
+        _enrollmentRepository = enrollmentRepository;
         _userContext = userContext;
     }
 
@@ -40,6 +43,12 @@ public sealed class UpdateAttendanceSessionCommandHandler : IRequestHandler<Upda
         if (allocation.TeacherId != _userContext.UserId)
         {
              return Result.Failure(DomainErrors.User.NotAuthorized);
+        }
+
+        if (!await _enrollmentRepository.AreEnrolledAsync(
+            request.Records.Select(r => r.StudentId), allocation.ClassId, cancellationToken))
+        {
+            return Result.Failure(DomainErrors.AttendanceRecord.NotEnrolled);
         }
 
         // Update Date

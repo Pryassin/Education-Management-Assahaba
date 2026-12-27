@@ -23,9 +23,12 @@ public class UpdateAttendanceSessionCommandHandlerTests
         _attendanceRepositoryMock = Substitute.For<IAttendanceRepository>();
         _allocationRepositoryMock = Substitute.For<IAllocationRepository>();
         _userContextMock = Substitute.For<IUserContext>();
+        var enrollmentRepositoryMock = Substitute.For<IEnrollmentRepository>();
+        enrollmentRepositoryMock.AreEnrolledAsync(default!, default).ReturnsForAnyArgs(true);
         _handler = new UpdateAttendanceSessionCommandHandler(
             _attendanceRepositoryMock,
             _allocationRepositoryMock,
+            enrollmentRepositoryMock,
             _userContextMock);
     }
 

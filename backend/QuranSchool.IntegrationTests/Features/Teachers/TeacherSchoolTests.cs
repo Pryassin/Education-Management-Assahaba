@@ -7,6 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using QuranSchool.API.Controllers;
 using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Features.Allocations.GetMy;
+using QuranSchool.Application.Features.Attendance.GetByGroup;
+using QuranSchool.Application.Features.Attendance.Mark;
 using QuranSchool.Application.Features.Auth.Login;
 using QuranSchool.Application.Features.Classes.GetMy;
 using QuranSchool.Application.Features.Lessons.GetMy;
@@ -133,6 +135,41 @@ public class TeacherSchoolTests : FunctionalTest
 
     private async Task<AssignmentSubmissionResponse> GetHomeworkAsync() =>
         (await HttpClient.GetFromJsonAsync<List<AssignmentSubmissionResponse>>($"api/submissions/group/{_groupId}"))!.Single();
+
+    [Fact]
+    public async Task Teacher_ShouldMarkAndCorrectTheAttendanceOfTheirGroup()
+    {
+        await ArrangeAsync();
+        var path = $"api/attendance/group/{_groupId}";
+        await LoginAsync("teacher2");
+        (await HttpClient.GetAsync(path)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        var otherGroup = (await HttpClient.GetFromJsonAsync<List<TeacherGroupResponse>>("api/allocations/my"))!.Single();
+
+        await LoginAsync("teacher1");
+        (await HttpClient.GetAsync($"api/attendance/group/{Guid.NewGuid()}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        var (monday, tuesday) = (new DateOnly(2026, 3, 2), new DateOnly(2026, 3, 3));
+        foreach (var (date, status) in new[]
+        {
+            (monday, AttendanceStatus.Absent), (tuesday, AttendanceStatus.Present), (monday, AttendanceStatus.Present),
+            (tuesday, AttendanceStatus.Absent)
+        })
+        {
+            (await MarkAsync(date, _studentId, status)).Should().Be(HttpStatusCode.OK);
+        }
+
+        (await MarkAsync(monday, otherGroup.Students.Single().Id, AttendanceStatus.Present))
+            .Should().Be(HttpStatusCode.BadRequest, "the student is in another class");
+
+        var days = await HttpClient.GetFromJsonAsync<List<GroupAttendanceResponse>>(path);
+        days!.Select(d => d.Date).Should().Equal(tuesday, monday);
+        days!.Select(d => d.Records.Single()).Should().Equal(
+            new StudentAttendanceResponse(_studentId, "Student 1", null, AttendanceStatus.Absent),
+            new StudentAttendanceResponse(_studentId, "Student 1", null, AttendanceStatus.Present));
+    }
+
+    private async Task<HttpStatusCode> MarkAsync(DateOnly date, Guid studentId, AttendanceStatus status) =>
+        (await HttpClient.PostAsJsonAsync(
+            "api/attendance/mark", new MarkAttendanceCommand(_groupId, date, [new(studentId, status)]))).StatusCode;
 
     [Fact]
     public async Task Teacher_ShouldBeAbleToAskForDeletion()

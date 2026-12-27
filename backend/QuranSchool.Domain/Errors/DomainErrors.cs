@@ -116,5 +116,6 @@ public static class DomainErrors
         public static readonly Error NotFound = Error.NotFound("AttendanceRecord.NotFound", "Attendance record not found.");
         public static readonly Error EmptySessionId = Error.Validation("AttendanceRecord.EmptySessionId", "Attendance session ID cannot be empty.");
         public static readonly Error EmptyStudentId = Error.Validation("AttendanceRecord.EmptyStudentId", "Student ID cannot be empty.");
+        public static readonly Error NotEnrolled = Error.Validation("AttendanceRecord.NotEnrolled", "A student is not in the class of this group.");
     }
 }

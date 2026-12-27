@@ -68,6 +68,7 @@ public static class ApiRoutes
     {
         public const string BaseRoute = $"{Base}/attendance";
         public const string Mark = "mark";
+        public const string ByGroup = "group/{allocationId}";
         public const string My = "my";
     }
 

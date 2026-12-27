@@ -11,15 +11,18 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
 {
     private readonly IAttendanceRepository _attendanceRepository;
     private readonly IAllocationRepository _allocationRepository;
+    private readonly IEnrollmentRepository _enrollmentRepository;
     private readonly IUserContext _userContext;
 
     public MarkAttendanceCommandHandler(
         IAttendanceRepository attendanceRepository,
         IAllocationRepository allocationRepository,
+        IEnrollmentRepository enrollmentRepository,
         IUserContext userContext)
     {
         _attendanceRepository = attendanceRepository;
         _allocationRepository = allocationRepository;
+        _enrollmentRepository = enrollmentRepository;
         _userContext = userContext;
     }
 
@@ -34,6 +37,12 @@ public sealed class MarkAttendanceCommandHandler : IRequestHandler<MarkAttendanc
         if (allocation.TeacherId != _userContext.UserId)
         {
             return Result<Guid>.Failure(DomainErrors.User.NotAuthorized);
+        }
+
+        if (!await _enrollmentRepository.AreEnrolledAsync(
+            request.Records.Select(r => r.StudentId), allocation.ClassId, cancellationToken))
+        {
+            return Result<Guid>.Failure(DomainErrors.AttendanceRecord.NotEnrolled);
         }
 
         var session = await _attendanceRepository.GetSessionByAllocationAndDateAsync(request.AllocationId, request.Date, cancellationToken);

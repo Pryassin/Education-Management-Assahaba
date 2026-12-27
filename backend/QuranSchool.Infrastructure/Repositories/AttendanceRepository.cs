@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuranSchool.Application.Abstractions.Persistence;
+using QuranSchool.Application.Features.Attendance.GetByGroup;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Infrastructure.Persistence;
 
@@ -18,6 +19,22 @@ public class AttendanceRepository : IAttendanceRepository
     {
         return await _dbContext.AttendanceSessions
             .FirstOrDefaultAsync(s => s.AllocationId == allocationId && s.SessionDate == date, cancellationToken);
+    }
+
+    public async Task<List<GroupAttendanceResponse>> GetByAllocationIdAsync(Guid allocationId, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.AttendanceSessions
+            .Where(s => s.AllocationId == allocationId)
+            .OrderByDescending(s => s.SessionDate)
+            .Select(s => new GroupAttendanceResponse(
+                s.Id,
+                s.SessionDate,
+                _dbContext.AttendanceRecords
+                    .Where(r => r.AttendanceSessionId == s.Id)
+                    .OrderBy(r => r.Student!.FullName)
+                    .Select(r => new StudentAttendanceResponse(r.StudentId, r.Student!.FullName, r.Student.PhotoId, r.Status))
+                    .ToList()))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task AddSessionAsync(AttendanceSession session, CancellationToken cancellationToken = default)

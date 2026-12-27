@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
+using QuranSchool.Application.Abstractions.Authentication;
+using QuranSchool.Application.Features.Attendance.GetByGroup;
 using QuranSchool.Application.Features.Attendance.Mark;
 using QuranSchool.Application.Features.Attendance.GetMy;
 
@@ -13,10 +15,12 @@ namespace QuranSchool.API.Controllers;
 public class AttendanceController : ApiController
 {
     private readonly ISender _sender;
+    private readonly IUserContext _userContext;
 
-    public AttendanceController(ISender sender)
+    public AttendanceController(ISender sender, IUserContext userContext)
     {
         _sender = sender;
+        _userContext = userContext;
     }
 
     /// <summary>
@@ -32,6 +36,24 @@ public class AttendanceController : ApiController
     public async Task<IActionResult> Mark([FromBody] MarkAttendanceCommand command, CancellationToken cancellationToken)
     {
         var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Retrieves all attendance of one of the authenticated teacher's groups.
+    /// </summary>
+    /// <param name="allocationId">The ID of the group.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The attendance of each day, the last day first.</returns>
+    [Authorize(Roles = RoleNames.Teacher)]
+    [HttpGet(ApiRoutes.Attendance.ByGroup)]
+    [ProducesResponseType(typeof(List<GroupAttendanceResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetByGroup(Guid allocationId, CancellationToken cancellationToken)
+    {
+        var query = new GetAttendanceByGroupQuery(allocationId, _userContext.UserId);
+        var result = await _sender.Send(query, cancellationToken);
         return HandleResult(result);
     }
 
