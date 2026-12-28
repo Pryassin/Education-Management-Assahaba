@@ -9,6 +9,7 @@ public static class DomainErrors
         public static readonly Error NotFound = Error.NotFound("User.NotFound", "User not found.");
         public static readonly Error DuplicateUsername = Error.Conflict("User.DuplicateUsername", "Username is already taken.");
         public static readonly Error AlreadyLinked = Error.Conflict("User.AlreadyLinked", "Student is already linked to this parent.");
+        public static readonly Error NotLinked = Error.NotFound("User.NotLinked", "Student is not linked to this parent.");
         public static readonly Error ParentNotFound = Error.NotFound("User.ParentNotFound", "Parent not found.");
         public static readonly Error StudentNotFound = Error.NotFound("User.StudentNotFound", "Student not found.");
         public static readonly Error TeacherNotFound = Error.NotFound("User.TeacherNotFound", "Teacher not found.");

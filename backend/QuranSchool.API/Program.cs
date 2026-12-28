@@ -6,6 +6,7 @@ using QuranSchool.Application.Abstractions.Authentication;
 
 using QuranSchool.API.Middleware;
 using Microsoft.AspNetCore.RateLimiting;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Serilog;
 
@@ -27,12 +28,20 @@ builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-    options.AddFixedWindowLimiter("fixed", opt =>
+    // Each user has their own limit, so a busy user does not block the others.
+    // Requests without a login, such as the login itself, share a stricter limit per address.
+    options.AddPolicy("fixed", context =>
     {
-        opt.Window = TimeSpan.FromSeconds(10);
-        opt.PermitLimit = 10;
-        opt.QueueLimit = 2;
-        opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
+        var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return RateLimitPartition.GetFixedWindowLimiter(
+            userId ?? $"address:{context.Connection.RemoteIpAddress}",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromSeconds(10),
+                PermitLimit = userId is null ? 10 : 60,
+                QueueLimit = 2,
+                QueueProcessingOrder = QueueProcessingOrder.OldestFirst
+            });
     });
 });
 
@@ -67,7 +76,6 @@ using (var scope = app.Services.CreateScope())
 // Configure the HTTP request pipeline.
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
-app.UseRateLimiter();
 app.MapOpenApi();
 app.MapScalarApiReference(options => 
 {
@@ -79,6 +87,8 @@ app.MapScalarApiReference(options =>
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
+// After the authentication, because the limit is per user.
+app.UseRateLimiter();
 app.UseAuthorization();
 
 app.MapControllers();

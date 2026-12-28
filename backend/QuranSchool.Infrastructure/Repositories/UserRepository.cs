@@ -45,7 +45,8 @@ public class UserRepository : IUserRepository
 
         if (!string.IsNullOrWhiteSpace(searchTerm))
         {
-            query = query.Where(u => u.FullName.Contains(searchTerm) || u.Username.Contains(searchTerm));
+            var term = searchTerm.Trim().ToLower();
+            query = query.Where(u => u.FullName.ToLower().Contains(term) || u.Username.ToLower().Contains(term));
         }
 
         if (role.HasValue)
@@ -86,6 +87,15 @@ public class UserRepository : IUserRepository
     {
         await _dbContext.ParentStudents.AddAsync(parentStudent, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<bool> RemoveParentStudentLinkAsync(Guid parentId, Guid studentId, CancellationToken cancellationToken = default)
+    {
+        // Really deleted: the two IDs are the key, so a kept row would block a new link.
+        var removed = await _dbContext.ParentStudents
+            .Where(ps => ps.ParentId == parentId && ps.StudentId == studentId)
+            .ExecuteDeleteAsync(cancellationToken);
+        return removed > 0;
     }
 
     public async Task<bool> IsParentLinkedAsync(Guid parentId, Guid studentId, CancellationToken cancellationToken = default)

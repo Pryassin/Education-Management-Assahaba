@@ -62,7 +62,33 @@ Authorization: Bearer <token>
 
 ### Get Users
 
-**GET** `/users`
+**GET** `/users?role=&searchTerm=&page=1&pageSize=10`
+
+Each user has their `classes` (students), `subjects` (teachers) and `childrenCount` (parents).
+The search ignores upper and lower case.
+
+---
+
+### Get User
+
+**GET** `/users/{userId}`
+
+One user with their contact details, `classes`, `groups` (what a teacher gives), `parents` and `children`.
+
+---
+
+### Unlink Student from Parent
+
+**DELETE** `/users/{parentId}/students/{studentId}`
+
+---
+
+### Dashboard (Admin)
+
+**GET** `/dashboard`
+
+How many people, classes, subjects, lessons and open deletion requests there are, and what an admin still has to
+set up: `studentsWithoutClass`, `parentsWithoutChildren` and `groupsWithoutTeacher` (the teacher's account was deleted).
 
 ---
 
@@ -77,6 +103,8 @@ Authorization: Bearer <token>
 }
 ```
 
+A new password needs at least 6 characters. Without one, the user keeps the current password.
+
 ---
 
 ### Delete User (Soft Delete)
@@ -87,7 +115,7 @@ Authorization: Bearer <token>
 
 ### Account Deletion Requests
 
-A student asks, and the account is only deleted when an admin accepts.
+A student, teacher or parent asks, and the account is only deleted when an admin accepts.
 
 - **GET** `/users/deletion-requests`: the open requests, the oldest first
 - **POST** `/users/{userId}/deletion-request/accept`: deletes the account (soft delete)
@@ -137,8 +165,8 @@ Replaces the photo. Upload the JPG or PNG with `/files/upload` first. `null` rem
 }
 ```
 
-- **POST** `/profile/deletion-request` (Student): asks to delete the account
-- **DELETE** `/profile/deletion-request` (Student): takes the request back
+- **POST** `/profile/deletion-request` (Student, Teacher or Parent): asks to delete the account
+- **DELETE** `/profile/deletion-request` (Student, Teacher or Parent): takes the request back
 
 ---
 
@@ -186,6 +214,7 @@ Replaces the photo. Upload the JPG or PNG with `/files/upload` first. `null` rem
 
 ### Enroll Student in Class
 
+**GET** `/enrollments` (which students are in which class)
 **POST** `/enrollments`
 **DELETE** `/enrollments/{enrollmentId}`
 
@@ -377,7 +406,8 @@ Lessons take place every week. `day` is 0 for Sunday to 6 for Saturday.
 ]
 ```
 
-Admins add lessons with **POST** `/lessons` (`allocationId`, `day`, `startTime`, `endTime`) and remove them with
+Admins see the lessons of every class with **GET** `/lessons`, add them with **POST** `/lessons` (`allocationId`, `day`,
+`startTime`, `endTime`), change them with **PUT** `/lessons/{lessonId}` (the same fields) and remove them with
 **DELETE** `/lessons/{lessonId}`.
 
 ---
@@ -400,8 +430,8 @@ For every logged in user, the newest first. Open an image with **GET** `/files/{
 ]
 ```
 
-Admins publish news with **POST** `/news` (`title`, `content`, optional `imageId` of an uploaded image) and remove it with
-**DELETE** `/news/{newsId}`.
+Admins publish news with **POST** `/news` (`title`, `content`, optional `imageId` of an uploaded image), change it with
+**PUT** `/news/{newsId}` (the same fields) and remove it with **DELETE** `/news/{newsId}`.
 
 ---
 

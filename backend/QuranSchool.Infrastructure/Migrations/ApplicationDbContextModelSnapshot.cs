@@ -59,7 +59,8 @@ namespace QuranSchool.Infrastructure.Migrations
                     b.HasIndex("SubjectId");
 
                     b.HasIndex("TeacherId", "ClassId", "SubjectId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Allocations");
                 });
@@ -246,7 +247,8 @@ namespace QuranSchool.Infrastructure.Migrations
                     b.HasIndex("ClassId");
 
                     b.HasIndex("StudentId", "ClassId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("Enrollments");
                 });

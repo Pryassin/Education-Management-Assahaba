@@ -15,6 +15,7 @@ public static class ApiRoutes
         public const string BaseRoute = $"{Base}/users";
         public const string Register = "register";
         public const string LinkStudent = "{parentId}/students";
+        public const string UnlinkStudent = "{parentId}/students/{studentId}";
         public const string DeletionRequests = "deletion-requests";
         public const string AcceptDeletion = "{userId}/deletion-request/accept";
         public const string RejectDeletion = "{userId}/deletion-request/reject";
@@ -76,6 +77,11 @@ public static class ApiRoutes
     {
         public const string BaseRoute = $"{Base}/lessons";
         public const string My = "my";
+    }
+
+    public static class Dashboard
+    {
+        public const string BaseRoute = $"{Base}/dashboard";
     }
 
     public static class News

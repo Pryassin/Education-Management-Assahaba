@@ -196,7 +196,7 @@ public class UsersControllerTests : FunctionalTest
         await AuthenticateAsAdminAsync();
 
         // Act
-        var response = await HttpClient.PutAsJsonAsync($"api/users/{Guid.NewGuid()}", new UpdateUserRequest("N", "P"));
+        var response = await HttpClient.PutAsJsonAsync($"api/users/{Guid.NewGuid()}", new UpdateUserRequest("N", "Password123!"));
 
         // Assert
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);

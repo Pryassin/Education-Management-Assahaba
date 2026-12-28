@@ -7,6 +7,8 @@ using QuranSchool.Application.Features.Users.AnswerDeletionRequest;
 using QuranSchool.Application.Features.Users.GetDeletionRequests;
 using QuranSchool.Application.Features.Users.LinkParent;
 using QuranSchool.Application.Features.Users.GetAll;
+using QuranSchool.Application.Features.Users.GetById;
+using QuranSchool.Application.Features.Users.UnlinkParent;
 using QuranSchool.Application.Features.Users.Register;
 using QuranSchool.Application.Features.Users.Update;
 using QuranSchool.Application.Features.Users.Delete;
@@ -52,7 +54,7 @@ public class UsersController : ApiController
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A paged list of users matching the criteria.</returns>
     [HttpGet]
-    [ProducesResponseType(typeof(PagedList<UserResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(PagedList<UserListItemResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(
         [FromQuery] UserRole? role, 
         [FromQuery] string? searchTerm, 
@@ -62,6 +64,18 @@ public class UsersController : ApiController
     {
         var query = new GetUsersQuery(role, searchTerm, page, pageSize);
         var result = await _sender.Send(query, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Returns one user with their contact details, classes, parents and children.
+    /// </summary>
+    [ProducesResponseType(typeof(UserDetailsResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [HttpGet("{userId:guid}")]
+    public async Task<IActionResult> GetById(Guid userId, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new GetUserByIdQuery(userId), cancellationToken);
         return HandleResult(result);
     }
 
@@ -112,6 +126,18 @@ public class UsersController : ApiController
     {
         var command = new LinkParentCommand(parentId, studentId);
         var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
+    /// Unlinks a student from a parent. The parent no longer sees the student's data.
+    /// </summary>
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [HttpDelete(ApiRoutes.Users.UnlinkStudent)]
+    public async Task<IActionResult> UnlinkStudent(Guid parentId, Guid studentId, CancellationToken cancellationToken)
+    {
+        var result = await _sender.Send(new UnlinkParentCommand(parentId, studentId), cancellationToken);
         return HandleResult(result);
     }
 
