@@ -10,4 +10,7 @@ public interface IFileStorage
 
     /// <summary>Opens a saved file, or returns null if it does not exist.</summary>
     Stream? OpenFile(string storageName);
+
+    /// <summary>Deletes a saved file for good. Does nothing if it does not exist.</summary>
+    void DeleteFile(string storageName);
 }

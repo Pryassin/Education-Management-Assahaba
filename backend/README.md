@@ -12,7 +12,8 @@ The backend is structured to ensure maintainability and testability:
 4.  **API**: ASP.NET Core Web API controllers, middleware, and authentication.
 
 ### 🛡️ Core Features
-*   **Global Soft Delete**: All entities inherit from a base `Entity` class and are never physically deleted.
+*   **Global Soft Delete**: All entities inherit from a base `Entity` class and are hidden instead of physically deleted.
+*   **Erasing students**: 30 days after a student account was deleted, `StudentEraser` removes everything about the student for good, with their files.
 *   **Automated Auditing**: `CreatedAt`, `CreatedBy`, `LastModifiedAt`, and `LastModifiedBy` are handled automatically by the `ApplicationDbContext`.
 *   **CQRS Pattern**: Clear separation between Read and Write operations using MediatR.
 

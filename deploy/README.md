@@ -35,10 +35,12 @@ Run `docker compose build --pull && docker compose up -d` every month too, for t
 ## Backups
 
 They are in `deploy/backups`: 14 days of the database, and every uploaded file. Check them with
-`docker compose logs backup`.
+`docker compose logs backup`. A file that was deleted on the server moves to `uploads-removed`, and is deleted there
+after 14 days.
 
 **Copy this folder to another place every day.** A copy on the same server is lost together with the server. It has
-personal data of children, so the other place must be private and encrypted.
+personal data of children, so the other place must be private and encrypted. Delete what is older than 14 days there
+too: a student who left is erased from the server after 30 days, and must not stay in an old copy.
 
 Put a backup back with `./restore.sh backups/<file>`. Try this before the school starts, and a few times a year.
 

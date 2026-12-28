@@ -32,6 +32,9 @@ public class User : Entity
     /// <summary>When the user asked to delete their account. An admin has to accept it.</summary>
     public DateTime? DeletionRequestedAt { get; private set; }
 
+    /// <summary>When the account was deleted. A student is erased some time after that.</summary>
+    public DateTime? DeletedAt { get; private set; }
+
     /// <summary>Changes with the password, and when the user may no longer log in. Sessions that were made for an older version are refused.</summary>
     public int SessionVersion { get; private set; }
 
@@ -70,6 +73,9 @@ public class User : Entity
     public void RequestDeletion() => DeletionRequestedAt ??= DateTime.UtcNow;
 
     public void ClearDeletionRequest() => DeletionRequestedAt = null;
+
+    /// <summary>Remembers when the account was deleted. The first date counts.</summary>
+    public void MarkDeleted() => DeletedAt ??= DateTime.UtcNow;
 
     /// <summary>Logs the user out everywhere.</summary>
     public void EndSessions() => SessionVersion++;

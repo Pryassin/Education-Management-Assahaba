@@ -69,9 +69,8 @@ public sealed class RegisterUserCommandHandler : IRequestHandler<RegisterUserCom
         }
 
         var link = ParentStudent.Create(agreement.ParentId, user.Id).Value;
-        return await _agreements.OpenAccountAsync(user, link, agreement, cancellationToken)
-            ? user.Id
-            : Result<Guid>.Failure(DomainErrors.Agreement.AccountExists);
+        var opened = await _agreements.OpenAccountAsync(user, link, agreement, cancellationToken);
+        return opened.IsSuccess ? user.Id : Result<Guid>.Failure(opened.Error);
     }
 
     /// <summary>A student only gets an account when a parent agreed, and did not take it back.</summary>

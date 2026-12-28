@@ -14,5 +14,6 @@ public class ActivityEntryConfiguration : IEntityTypeConfiguration<ActivityEntry
         builder.Property(e => e.Name).HasMaxLength(ActivityEntry.MaxNameLength);
         builder.Property(e => e.Fields).HasMaxLength(ActivityEntry.MaxFieldsLength);
         builder.HasIndex(e => e.At);
+        builder.HasIndex(e => e.StudentId);
     }
 }

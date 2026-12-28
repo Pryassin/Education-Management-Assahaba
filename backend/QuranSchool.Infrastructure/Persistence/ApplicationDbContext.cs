@@ -91,6 +91,11 @@ public class ApplicationDbContext : DbContext
                 entityEntry.Entity.LastModifiedAt = DateTime.UtcNow;
                 entityEntry.Entity.LastModifiedBy = _userContext?.UserId;
             }
+
+            if (entityEntry.Entity is User { IsDeleted: true } user)
+            {
+                user.MarkDeleted();
+            }
         }
 
         return await base.SaveChangesAsync(cancellationToken);

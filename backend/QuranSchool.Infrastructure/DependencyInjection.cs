@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Infrastructure.Authentication;
+using QuranSchool.Infrastructure.Erasure;
 using QuranSchool.Infrastructure.Persistence;
 using QuranSchool.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -40,6 +41,8 @@ public static class DependencyInjection
         services.AddScoped<IAgreementRepository, AgreementRepository>();
         services.AddScoped<IAdminReadRepository, AdminReadRepository>();
         services.AddScoped<IFileStorage, LocalFileStorage>();
+        services.AddScoped<StudentEraser>();
+        services.AddHostedService<StudentEraserService>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddSingleton<ILoginAttempts, LoginAttempts>();

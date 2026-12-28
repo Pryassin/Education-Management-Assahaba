@@ -1,3 +1,4 @@
+using QuranSchool.Domain.Abstractions;
 using QuranSchool.Application.Features.Agreements;
 using QuranSchool.Domain.Entities;
 
@@ -36,7 +37,7 @@ public interface IAgreementRepository
 
     /// <summary>
     /// Adds the student, the link to the parent and the use of the agreement together.
-    /// Returns false when somebody else used the agreement at the same moment.
+    /// Fails when, at the same moment, somebody else used the agreement or the parent took it back.
     /// </summary>
-    Task<bool> OpenAccountAsync(User student, ParentStudent link, ChildAgreement agreement, CancellationToken cancellationToken = default);
+    Task<Result> OpenAccountAsync(User student, ParentStudent link, ChildAgreement agreement, CancellationToken cancellationToken = default);
 }

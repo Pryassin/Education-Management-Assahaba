@@ -60,7 +60,7 @@ export function Activity() {
                         <td><Tag color={actions[entry.action].color}>{t(actions[entry.action].label)}</Tag></td>
                         <th scope="row">
                           <span className="stack-2">
-                            <span className="name">{entry.name}</span>
+                            <span className="name">{entry.name || t('Deleted student')}</span>
                             <span className="small">
                               {label(kinds, entry.kind)}
                               {entry.fields.length > 0 && ` · ${list([...new Set(entry.fields.map((field) => label(fields, field)))])}`}

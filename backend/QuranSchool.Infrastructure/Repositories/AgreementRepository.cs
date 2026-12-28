@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Application.Features.Agreements;
+using QuranSchool.Domain.Abstractions;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Domain.Enums;
+using QuranSchool.Domain.Errors;
 using QuranSchool.Infrastructure.Persistence;
 
 namespace QuranSchool.Infrastructure.Repositories;
@@ -22,7 +24,7 @@ public class AgreementRepository : IAgreementRepository
         var studentIds = students.Select(s => (Guid?)s.Id).ToList();
         // A student that is no longer linked to the parent is no longer theirs, whoever agreed.
         var agreements = await _dbContext.ChildAgreements.AsNoTracking()
-            .Where(a => a.StudentId == null ? a.ParentId == parentId : studentIds.Contains(a.StudentId))
+            .Where(a => a.StudentId == null ? a.ParentId == parentId && a.ChildName != null : studentIds.Contains(a.StudentId))
             .ToListAsync(cancellationToken);
         var latest = await GetLatestAsync(agreements, cancellationToken);
         var parent = await _dbContext.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == parentId, cancellationToken);
@@ -43,7 +45,7 @@ public class AgreementRepository : IAgreementRepository
 
         // Without the children who left, and those that a deleted parent never brought to the school.
         var agreements = (await _dbContext.ChildAgreements.AsNoTracking().ToListAsync(cancellationToken))
-            .Where(a => a.StudentId is { } id ? studentIds.Contains(id) : parentIds.Contains(a.ParentId))
+            .Where(a => a.StudentId is { } id ? studentIds.Contains(id) : a.ChildName is not null && parentIds.Contains(a.ParentId))
             .ToList();
         var latest = await GetLatestAsync(agreements, cancellationToken);
         var rows = Describe(
@@ -102,7 +104,8 @@ public class AgreementRepository : IAgreementRepository
 
     public async Task<ChildAgreement?> GetAsync(Guid agreementId, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.ChildAgreements.FirstOrDefaultAsync(a => a.Id == agreementId, cancellationToken);
+        return await _dbContext.ChildAgreements.FirstOrDefaultAsync(
+            a => a.Id == agreementId && (a.StudentId != null || a.ChildName != null), cancellationToken);
     }
 
     public async Task<bool> IsLoginBlockedAsync(Guid studentId, CancellationToken cancellationToken = default)
@@ -127,26 +130,33 @@ public class AgreementRepository : IAgreementRepository
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<bool> OpenAccountAsync(
+    public async Task<Result> OpenAccountAsync(
         User student, ParentStudent link, ChildAgreement agreement, CancellationToken cancellationToken = default)
     {
         await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        // A new decision, or another admin, has to wait until this is saved.
+        var current = await _dbContext.ChildAgreements
+            .FromSql($"""SELECT * FROM "ChildAgreements" WHERE "Id" = {agreement.Id} FOR UPDATE""")
+            .AsNoTracking()
+            .SingleAsync(cancellationToken);
+        if (current.StudentId is not null)
+        {
+            return Result.Failure(DomainErrors.Agreement.AccountExists);
+        }
+
+        if ((await GetLatestAsync(agreement.Id, cancellationToken))?.Answer != AgreementAnswer.Agreed)
+        {
+            return Result.Failure(DomainErrors.Agreement.Required);
+        }
+
         // First the student alone, because the activity log looks up the name for the link.
         _dbContext.Users.Add(student);
         await _dbContext.SaveChangesAsync(cancellationToken);
         _dbContext.ParentStudents.Add(link);
         agreement.OpenAccount(student.Id);
-        try
-        {
-            await _dbContext.SaveChangesAsync(cancellationToken);
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            return false;
-        }
-
+        await _dbContext.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return true;
+        return Result.Success();
     }
 
     /// <summary>Without the students whose account was deleted.</summary>

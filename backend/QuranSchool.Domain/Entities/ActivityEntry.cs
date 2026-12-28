@@ -13,13 +13,14 @@ public class ActivityEntry
     public const int MaxNameLength = 500;
     public const int MaxFieldsLength = 500;
 
-    public ActivityEntry(Guid adminId, string adminName, ActivityAction action, string kind, Guid itemId, string name, string fields)
+    public ActivityEntry(Guid adminId, string adminName, ActivityAction action, string kind, Guid itemId, string name, string fields, Guid? studentId = null)
     {
         AdminId = adminId;
         AdminName = adminName;
         Action = action;
         Kind = kind;
         ItemId = itemId;
+        StudentId = studentId;
         Name = name.Length > MaxNameLength ? name[..MaxNameLength] : name;
         Fields = fields.Length > MaxFieldsLength ? fields[..MaxFieldsLength] : fields;
     }
@@ -39,6 +40,9 @@ public class ActivityEntry
     /// <summary>For example "Person" or "Class".</summary>
     public string Kind { get; private set; } = string.Empty;
     public Guid ItemId { get; private set; }
+
+    /// <summary>The student whose name is in <see cref="Name"/>. Both are removed when the student is erased.</summary>
+    public Guid? StudentId { get; private set; }
     public string Name { get; private set; } = string.Empty;
 
     /// <summary>The names of the changed fields, with a comma between them. Empty unless something was changed.</summary>

@@ -139,15 +139,20 @@ function Belonging({ person }: { person: PersonRow }) {
   return <span className="muted">–</span>;
 }
 
+/** What happens to an account that an admin deletes. */
+export const deletionText = (role: Role) => t(role === 'Student'
+  ? 'They will no longer be able to log in. After 30 days, everything about this student is deleted for good: attendance, homework, grades and files. You cannot undo this.'
+  : 'They will no longer be able to log in. You cannot undo this.');
+
 export function DeletePerson({ person, onClose, onDeleted }: {
-  person: { id: string; fullName: string };
+  person: { id: string; fullName: string; role: Role };
   onClose: () => void;
   onDeleted?: () => void;
 }) {
   return (
     <ConfirmDialog
       title={t('Delete {name}?', { name: person.fullName })}
-      text={t('They will no longer be able to log in. You cannot undo this.')}
+      text={deletionText(person.role)}
       keep={t('Keep account')}
       action={t('Delete account')}
       onConfirm={() => api.deletePerson(person.id)}
@@ -194,7 +199,9 @@ function AddPerson({ onClose }: { onClose: () => void }) {
   const parents = [...new Map(agreements.data?.map((item) => [item.parentId, item.parentName])).entries()]
     .filter((entry): entry is [string, string] => entry[0] !== null);
   const children = ofParent.filter((item) => item.status === 'Agreed' && !item.studentId);
-  const agreement = children.find((item) => item.id === (chosenAgreementId ?? wanted?.id)) ?? children[0];
+  // Never another child by itself: the admin may have typed the username and password already.
+  const childId = chosenAgreementId ?? (chosenParentId === undefined ? wanted?.id : undefined);
+  const agreement = childId ? children.find((item) => item.id === childId) : children.length === 1 ? children[0] : undefined;
   // Kept when the account was added but the class was not, so trying again does not add it twice.
   const addedId = useRef<string>(undefined);
   // The child of that account, because its agreement is then no longer free.
@@ -260,18 +267,19 @@ function AddPerson({ onClose }: { onClose: () => void }) {
             <option value="">{t('Choose a parent')}</option>
             {parents.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
           </SelectField>
-          {shown && (
+          {(shown || children.length > 0) && (
             <SelectField
-              label={t('Child')} value={shown.id!} disabled={addedId.current !== undefined}
+              label={t('Child')} value={shown?.id ?? ''} disabled={addedId.current !== undefined}
               onChange={(e) => setAgreementId(e.target.value)}
             >
-              {(addedChild.current ? [shown] : children).map((item) => <option key={item.id} value={item.id!}>{item.childName}</option>)}
+              {!shown && <option value="">{t('Choose a child')}</option>}
+              {(addedChild.current ? [addedChild.current] : children).map((item) => <option key={item.id} value={item.id!}>{item.childName}</option>)}
             </SelectField>
           )}
           {shown && (
             <p className="notice">{t('{name} agreed on {date}.', { name: shown.parentName!, date: date(shown.decidedAt!) })}</p>
           )}
-          {!shown && ofParent.length > 0 && (
+          {!shown && children.length === 0 && ofParent.length > 0 && (
             <p className="notice red" role="status">
               <strong>{t('You cannot create this student yet')}</strong>
               {t(whyNot(ofParent), { name: ofParent[0].parentName! })}

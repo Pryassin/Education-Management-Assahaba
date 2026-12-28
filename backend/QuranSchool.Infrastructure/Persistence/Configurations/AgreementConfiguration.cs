@@ -10,8 +10,6 @@ public class ChildAgreementConfiguration : IEntityTypeConfiguration<ChildAgreeme
     {
         builder.Property(a => a.ChildName).HasMaxLength(ChildAgreement.MaxNameLength);
 
-        // Two admins cannot open an account with the same agreement at the same moment.
-        builder.Property(a => a.StudentId).IsConcurrencyToken();
         builder.HasIndex(a => a.StudentId).IsUnique();
 
         builder.HasOne<User>().WithMany().HasForeignKey(a => a.ParentId).OnDelete(DeleteBehavior.Restrict);

@@ -32,6 +32,12 @@ public sealed class AgreeCommandHandler(IAgreementRepository agreements) : IRequ
             return Result.Failure(DomainErrors.Agreement.InvalidCount);
         }
 
+        // The app never sends an empty one, but somebody else could.
+        if (request.Children.Any(c => c is null))
+        {
+            return Result.Failure(DomainErrors.Agreement.InvalidChild);
+        }
+
         if (request.Children.Any(c => !c.Agrees))
         {
             return Result.Failure(DomainErrors.Agreement.NotTicked);

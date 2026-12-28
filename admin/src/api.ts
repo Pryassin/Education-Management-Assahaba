@@ -125,6 +125,7 @@ export interface DeletionRequest {
   userId: string;
   username: string;
   fullName: string;
+  role: Role;
   requestedAt: string;
 }
 export interface ActivityEntry {

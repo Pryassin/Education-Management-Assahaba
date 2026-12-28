@@ -32,11 +32,20 @@ public class LocalFileStorage : IFileStorage
 
     public Stream? OpenFile(string storageName)
     {
-        // GetFileName keeps the path inside the uploads folder.
-        var path = Path.Combine(UploadPath, Path.GetFileName(storageName));
+        var path = PathOf(storageName);
 
         return File.Exists(path)
             ? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read)
             : null;
     }
+
+    public void DeleteFile(string storageName)
+    {
+        // Deleting in a folder that does not exist is an error.
+        Directory.CreateDirectory(UploadPath);
+        File.Delete(PathOf(storageName));
+    }
+
+    /// <summary>GetFileName keeps the path inside the uploads folder.</summary>
+    private static string PathOf(string storageName) => Path.Combine(UploadPath, Path.GetFileName(storageName));
 }

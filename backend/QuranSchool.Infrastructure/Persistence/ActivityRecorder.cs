@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using QuranSchool.Domain.Abstractions;
 using QuranSchool.Domain.Entities;
+using QuranSchool.Domain.Enums;
 
 namespace QuranSchool.Infrastructure.Persistence;
 
@@ -46,8 +47,19 @@ internal sealed class ActivityRecorder(ApplicationDbContext context)
         }
 
         var adminName = await All<User>().Where(u => u.Id == adminId).Select(u => u.FullName).FirstOrDefaultAsync(cancellationToken);
-        return new ActivityEntry(adminId, adminName ?? string.Empty, action, kind, item.Id, name, string.Join(',', fields));
+        return new ActivityEntry(
+            adminId, adminName ?? string.Empty, action, kind, item.Id, name, string.Join(',', fields), StudentOf(item));
     }
+
+    /// <summary>The student whose name <see cref="NameAsync"/> gives.</summary>
+    private static Guid? StudentOf(Entity item) => item switch
+    {
+        User { Role: UserRole.Student } student => student.Id,
+        Enrollment enrollment => enrollment.StudentId,
+        ParentStudent link => link.StudentId,
+        Submission answer => answer.StudentId,
+        _ => null
+    };
 
     private static (ActivityAction Action, List<string> Fields) Read(EntityEntry<Entity> change)
     {

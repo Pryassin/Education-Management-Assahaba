@@ -152,6 +152,10 @@ export const french = {
     'Cette personne ne pourra plus se connecter. Cette action est définitive.',
   'Keep account': 'Garder le compte',
   'Delete account': 'Supprimer le compte',
+  'They will no longer be able to log in. After 30 days, everything about this student is deleted for good: attendance, homework, grades and files. You cannot undo this.':
+    'Cette personne ne pourra plus se connecter. Après 30 jours, tout ce qui concerne cet élève est supprimé définitivement : présences, devoirs, notes et fichiers. Cette action est irréversible.',
+  'Deleted student': 'Élève supprimé',
+  'Choose a child': 'Choisissez un enfant',
   'They log in with this username and password.': 'Cette personne se connecte avec ce nom d’utilisateur et ce mot de passe.',
   'Homework and grades': 'Devoirs et notes',
   'Classes and grading': 'Classes et notation',

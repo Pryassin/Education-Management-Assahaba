@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using QuranSchool.API.Controllers;
 using QuranSchool.Application.Abstractions.Authentication;
+using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Application.Features.Agreements;
 using QuranSchool.Application.Features.Auth.Login;
 using QuranSchool.Application.Features.Auth.Refresh;
@@ -179,6 +180,26 @@ public class AgreementTests : FunctionalTest
     }
 
     [Fact]
+    public async Task Account_ShouldNotBeOpened_WhenTheParentWithdrawsAtTheSameMoment()
+    {
+        await ArrangeAsync();
+        await LoginAsync("karim");
+        await AgreeAsync(New("Sara Bensalem"));
+        using var scope = ServiceProvider.CreateScope();
+        var agreements = scope.ServiceProvider.GetRequiredService<IAgreementRepository>();
+        // The admin's request has already read the agreement...
+        var agreement = (await agreements.GetAsync((await GetMineAsync()).Children.Single().Id!.Value))!;
+        // ...when the parent takes it back.
+        await ShouldSucceedAsync(HttpClient.PostAsync($"{Mine}/{agreement.Id}/withdraw", null));
+
+        var sara = User.Create("sara", "hash", "Sara Bensalem", UserRole.Student).Value;
+        var opened = await agreements.OpenAccountAsync(sara, ParentStudent.Create(_karim, sara.Id).Value, agreement);
+
+        opened.Error.Code.Should().Be("Agreement.Required");
+        await ChangeAsync((context, _) => context.Users.Any(u => u.Username == "sara").Should().BeFalse());
+    }
+
+    [Fact]
     public async Task Agreement_ShouldBeRefused_WhenItIsNotComplete()
     {
         await ArrangeAsync();
@@ -186,6 +207,7 @@ public class AgreementTests : FunctionalTest
         var bad = HttpStatusCode.BadRequest;
         await ShouldFailAsync(AgreeAsync(), bad, "Agreement.InvalidCount");
         await ShouldFailAsync(AgreeAsync([.. Enumerable.Range(0, 11).Select(i => New($"Child {i}"))]), bad, "Agreement.InvalidCount");
+        await ShouldFailAsync(AgreeAsync(New("Amine Bensalem"), null!), bad, "Agreement.InvalidChild");
         await ShouldFailAsync(AgreeAsync(New(" ")), bad, "Agreement.InvalidChild");
         await ShouldFailAsync(AgreeAsync(New(new string('a', 101))), bad, "Agreement.InvalidChild");
         // All of them or none: Amine is not saved either.

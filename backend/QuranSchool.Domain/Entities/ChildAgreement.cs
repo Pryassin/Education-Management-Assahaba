@@ -20,7 +20,10 @@ public class ChildAgreement
     /// <summary>What the parent typed. Empty once the child has an account, so the name is kept in one place only.</summary>
     public string? ChildName { get; private set; }
 
-    /// <summary>The account of the child. Null until an admin opens it.</summary>
+    /// <summary>
+    /// The account of the child. Null until an admin opens it, and again when the child was erased. Then there is no name
+    /// either: only the decisions stay, and they do not say which child it was.
+    /// </summary>
     public Guid? StudentId { get; private set; }
 
     /// <summary>A child without an account.</summary>

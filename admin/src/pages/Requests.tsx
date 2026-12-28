@@ -4,6 +4,7 @@ import { api, type DeletionRequest } from '../api';
 import { Icon } from '../components/Icon';
 import { ConfirmDialog, ErrorText, Loaded, PageHeader, PersonCell, useChange } from '../components/ui';
 import { date } from '../format';
+import { deletionText } from './People';
 import { plural, t } from '../settings';
 
 export function Requests() {
@@ -56,7 +57,7 @@ export function Requests() {
       {deleted && (
         <ConfirmDialog
           title={t('Delete {name}?', { name: deleted.fullName })}
-          text={t('They will no longer be able to log in. You cannot undo this.')}
+          text={deletionText(deleted.role)}
           keep={t('Cancel')}
           action={t('Delete account')}
           onConfirm={() => api.acceptDeletion(deleted.userId)}

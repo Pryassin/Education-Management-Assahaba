@@ -120,6 +120,7 @@ test('an account is only deleted after a confirmation', async () => {
   expect(requests('POST /users/s1/deletion-request/accept')).toHaveLength(0);
 
   await user.click(screen.getByRole('button', { name: 'Delete the account of Amine Haddad' }));
+  screen.getByText(/After 30 days, everything about this student is deleted for good/);
   await user.click(screen.getByRole('button', { name: 'Delete account' }));
   await vi.waitFor(() => expect(requests('POST /users/s1/deletion-request/accept')).toHaveLength(1));
 });
@@ -270,6 +271,15 @@ test('the activity shows who changed what, and page by page', async () => {
   expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(true);
 });
 
+test('the activity hides the name of a student who was erased', async () => {
+  logIn();
+  answers['GET /activity'] = {
+    body: { items: [{ id: 1, at: '2026-12-26T10:00:00Z', adminName: 'Admin One', action: 'Added', kind: 'Person', itemId: '0', name: '', fields: [] }], page: 1, pageSize: 20, totalCount: 1 },
+  };
+  open('/activity');
+  await screen.findByText('Deleted student');
+});
+
 test('a new password continues with the new session', async () => {
   const user = userEvent.setup();
   logIn();
@@ -294,6 +304,29 @@ test('too many wrong passwords are explained at once', async () => {
   await user.click(screen.getByRole('button', { name: 'Log in' }));
   expect((await screen.findByRole('alert')).textContent).toContain('Wait 15 minutes');
   expect(requests('POST /auth/login')).toHaveLength(1);
+});
+
+test('the form never changes to another child by itself', async () => {
+  const user = userEvent.setup();
+  logIn();
+  const child = { studentId: null, parentId: 'p9', parentName: 'Lina Saidi', status: 'Agreed', decidedAt: '2026-12-28T10:00:00Z', textVersion: 1, language: 'en', mustAnswer: false };
+  const amine = { ...child, id: 'g1', childName: 'Amine Saidi' };
+  const sara = { ...child, id: 'g2', childName: 'Sara Saidi' };
+  answers['GET /agreements'] = { body: [amine, sara] };
+  open('/people?add&agreement=g2');
+  const dialog = within(await screen.findByRole('dialog'));
+  await dialog.findByRole('option', { name: 'Sara Saidi' });
+  expect(dialog.getByLabelText<HTMLSelectElement>('Child').value).toBe('g2');
+  const add = dialog.getByRole<HTMLButtonElement>('button', { name: 'Add person' });
+  expect(add.disabled).toBe(false);
+
+  // Meanwhile the parent took back the agreement for Sara.
+  answers['GET /agreements'] = { body: [amine, { ...sara, status: 'Withdrawn' }] };
+  window.dispatchEvent(new Event('visibilitychange'));
+  await vi.waitFor(() => expect(add.disabled).toBe(true));
+  expect(dialog.getByLabelText<HTMLSelectElement>('Child').value).toBe('');
+  await user.selectOptions(dialog.getByLabelText('Child'), 'Amine Saidi');
+  expect(add.disabled).toBe(false);
 });
 
 test('a student needs the agreement of a parent', async () => {

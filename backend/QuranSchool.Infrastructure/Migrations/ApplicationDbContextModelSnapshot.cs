@@ -64,9 +64,14 @@ namespace QuranSchool.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<Guid?>("StudentId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("At");
+
+                    b.HasIndex("StudentId");
 
                     b.ToTable("Activity");
                 });
@@ -287,7 +292,6 @@ namespace QuranSchool.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<Guid?>("StudentId")
-                        .IsConcurrencyToken()
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
@@ -665,6 +669,9 @@ namespace QuranSchool.Infrastructure.Migrations
 
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletionRequestedAt")
                         .HasColumnType("timestamp with time zone");
