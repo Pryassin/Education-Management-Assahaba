@@ -7,11 +7,12 @@ import { ChangePassword } from './ChangePassword';
 import { Icon, type IconName } from './Icon';
 import { SettingsBar } from './SettingsBar';
 import { Avatar, IconButton } from './ui';
-import { t, type Text } from '../settings';
+import { plural, t, type Text } from '../settings';
 
 const pages: { to: string; label: Text; icon: IconName }[] = [
   { to: '/', label: 'Home', icon: 'home' },
   { to: '/people', label: 'People', icon: 'person' },
+  { to: '/agreements', label: 'Agreements', icon: 'lock' },
   { to: '/classes', label: 'Classes', icon: 'people' },
   { to: '/subjects', label: 'Subjects', icon: 'book' },
   { to: '/schedule', label: 'Schedule', icon: 'calendar' },
@@ -22,7 +23,7 @@ const pages: { to: string; label: Text; icon: IconName }[] = [
 
 export function Layout({ session, onLogout }: { session: Session; onLogout: () => void }) {
   const { data } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard });
-  const waiting = data?.deletionRequests ?? 0;
+  const waiting: Record<string, number> = { '/requests': data?.deletionRequests ?? 0, '/agreements': data?.blockedStudents ?? 0 };
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => {
@@ -44,8 +45,15 @@ export function Layout({ session, onLogout }: { session: Session; onLogout: () =
             <NavLink key={page.to} to={page.to} end={page.to === '/'}>
               <Icon name={page.icon} size={22} />
               {t(page.label)}
-              {page.to === '/requests' && waiting > 0 && (
-                <span className="badge" aria-label={t('{count} waiting', { count: waiting })}>{waiting}</span>
+              {waiting[page.to] > 0 && (
+                <span
+                  className="badge"
+                  aria-label={page.to === '/agreements'
+                    ? plural(waiting[page.to], '{count} student cannot log in', '{count} students cannot log in')
+                    : t('{count} waiting', { count: waiting[page.to] })}
+                >
+                  {waiting[page.to]}
+                </span>
               )}
             </NavLink>
           ))}

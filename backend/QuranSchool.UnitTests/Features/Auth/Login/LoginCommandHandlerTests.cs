@@ -18,6 +18,7 @@ public class LoginCommandHandlerTests
     private readonly IUserRepository _userRepositoryMock;
     private readonly IPasswordHasher _passwordHasherMock;
     private readonly IRefreshTokenRepository _refreshTokensMock = Substitute.For<IRefreshTokenRepository>();
+    private readonly IAgreementRepository _agreements = Substitute.For<IAgreementRepository>();
     private readonly LoginAttempts _attempts = new();
     private readonly ILogger<LoginCommandHandler> _logger = Substitute.For<ILogger<LoginCommandHandler>>();
     private readonly LoginCommandHandler _handler;
@@ -32,7 +33,8 @@ public class LoginCommandHandlerTests
         userContext.ClientAddress.Returns("address");
         _passwordHasherMock.Hash(Arg.Any<string>()).Returns("hash");
         _handler = new LoginCommandHandler(
-            _userRepositoryMock, _passwordHasherMock, _attempts, userContext, new SessionIssuer(jwtProvider, _refreshTokensMock), _logger);
+            _userRepositoryMock, _passwordHasherMock, _attempts, userContext, new SessionIssuer(jwtProvider, _refreshTokensMock),
+            _agreements, _logger);
     }
 
     private IEnumerable<string> Logged() => _logger.ReceivedCalls().Select(call => call.GetArguments()[2]!.ToString()!);
@@ -84,6 +86,22 @@ public class LoginCommandHandlerTests
 
         // Assert
         result.IsFailure.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("right", "Auth.NoAgreement")]
+    [InlineData("wrong", "Auth.InvalidCredentials")]
+    public async Task Handle_ShouldOnlyTellABlockedStudentWhy_AfterTheRightPassword(string password, string code)
+    {
+        var user = User.Create("user", "hash", "User", UserRole.Student).Value;
+        _userRepositoryMock.GetByUsernameAsync("user", Arg.Any<CancellationToken>()).Returns(user);
+        _passwordHasherMock.Verify("right", "hash").Returns(true);
+        _agreements.IsLoginBlockedAsync(user.Id, Arg.Any<CancellationToken>()).Returns(true);
+
+        var result = await _handler.Handle(new LoginCommand("user", password, true), default);
+
+        result.Error.Code.Should().Be(code);
+        await _refreshTokensMock.DidNotReceive().AddAsync(Arg.Any<RefreshToken>(), Arg.Any<CancellationToken>());
     }
 
     [Theory]

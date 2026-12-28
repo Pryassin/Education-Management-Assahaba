@@ -30,6 +30,28 @@ export interface Contact {
   phoneNumber: string;
   address: string;
 }
+export type AgreementStatus = 'Waiting' | 'Agreed' | 'Refused' | 'Withdrawn';
+/** A child, and the newest decision of a parent about it. */
+export interface Agreement {
+  /** Missing when no parent answered yet. */
+  id: string | null;
+  /** Missing when the child has no account. */
+  studentId: string | null;
+  /** Missing when no parent agreed yet: the school does not know the name. */
+  childName: string | null;
+  /** Missing for a student without a parent. */
+  parentId: string | null;
+  parentName: string | null;
+  status: AgreementStatus;
+  decidedAt: string | null;
+}
+export interface Decision {
+  answer: Exclude<AgreementStatus, 'Waiting'>;
+  parentName: string;
+  at: string;
+  textVersion: number;
+  language: string;
+}
 export interface PersonDetails extends Person {
   role: Role;
   email: string | null;
@@ -40,6 +62,8 @@ export interface PersonDetails extends Person {
   groups: { allocationId: string; classId: string; className: string; subjectName: string }[];
   parents: Person[];
   children: (Person & { classes: string[] })[];
+  /** What parents decided about a student, the newest first. */
+  agreements: Decision[];
 }
 export interface Page<T> {
   items: T[];
@@ -123,6 +147,8 @@ export interface Dashboard {
   subjects: number;
   lessons: number;
   deletionRequests: number;
+  /** Students who cannot log in, because a parent does not agree. */
+  blockedStudents: number;
   studentsWithoutClass: Person[];
   parentsWithoutChildren: Person[];
   groupsWithoutTeacher: {
@@ -245,7 +271,8 @@ export const api = {
   changePassword: async (currentPassword: string, newPassword: string) =>
     saveSession(await json<Session>('PUT', '/profile/password', { currentPassword, newPassword })),
   person: (id: string) => get<PersonDetails>(`/users/${id}`),
-  addPerson: (person: { username: string; password: string; fullName: string; role: Role }) =>
+  /** A student needs the agreement of a parent. */
+  addPerson: (person: { username: string; password: string; fullName: string; role: Role; agreementId?: string }) =>
     post<string>('/users/register', { ...person, role: roleNumbers[person.role] }),
   /** An empty password keeps the current one. */
   updatePerson: (id: string, fullName: string, password: string) =>
@@ -255,6 +282,8 @@ export const api = {
   deletePerson: (id: string) => remove(`/users/${id}`),
   linkChild: (parentId: string, studentId: string) => post(`/users/${parentId}/students`, studentId),
   unlinkChild: (parentId: string, studentId: string) => remove(`/users/${parentId}/students/${studentId}`),
+
+  agreements: () => get<Agreement[]>('/agreements'),
 
   deletionRequests: () => get<DeletionRequest[]>('/users/deletion-requests'),
   acceptDeletion: (userId: string) => post(`/users/${userId}/deletion-request/accept`),

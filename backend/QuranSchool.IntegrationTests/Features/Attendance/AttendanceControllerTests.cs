@@ -68,7 +68,7 @@ public class AttendanceControllerTests : FunctionalTest
         // Arrange
         var adminToken = await AuthenticateAsync("admin", "admin123");
         SetAuthToken(adminToken);
-        await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_att_fob", "River123!", "S", UserRole.Student));
+        await RegisterStudentAsync("s_att_fob", "River123!", "S");
 
         SetAuthToken(await AuthenticateAsync("s_att_fob", "River123!"));
 
@@ -87,7 +87,7 @@ public class AttendanceControllerTests : FunctionalTest
         SetAuthToken(adminToken);
         
         var tId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_att", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var sId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_att", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var sId = await (await RegisterStudentAsync("s_att", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         var cId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Att"))).Content.ReadFromJsonAsync<Guid>();
         var subId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Att"))).Content.ReadFromJsonAsync<Guid>();
         var aId = await (await HttpClient.PostAsJsonAsync("api/allocations", new CreateAllocationCommand(tId, cId, subId))).Content.ReadFromJsonAsync<Guid>();
@@ -121,7 +121,7 @@ public class AttendanceControllerTests : FunctionalTest
         SetAuthToken(adminToken);
         
         var tId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_att_upd", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var sId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_att_upd", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var sId = await (await RegisterStudentAsync("s_att_upd", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         var cId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Att_Upd"))).Content.ReadFromJsonAsync<Guid>();
         var subId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Att_Upd"))).Content.ReadFromJsonAsync<Guid>();
         var aId = await (await HttpClient.PostAsJsonAsync("api/allocations", new CreateAllocationCommand(tId, cId, subId))).Content.ReadFromJsonAsync<Guid>();
@@ -165,7 +165,7 @@ public class AttendanceControllerTests : FunctionalTest
         // Arrange
         var adminToken = await AuthenticateAsync("admin", "admin123");
         SetAuthToken(adminToken);
-        await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_att_my", "River123!", "S", UserRole.Student));
+        await RegisterStudentAsync("s_att_my", "River123!", "S");
 
         var studentToken = await AuthenticateAsync("s_att_my", "River123!");
         SetAuthToken(studentToken);
@@ -187,7 +187,7 @@ public class AttendanceControllerTests : FunctionalTest
         SetAuthToken(adminToken);
         
         var tId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_att_del", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var sId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_att_del", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var sId = await (await RegisterStudentAsync("s_att_del", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         var cId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Att_Del"))).Content.ReadFromJsonAsync<Guid>();
         var subId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Att_Del"))).Content.ReadFromJsonAsync<Guid>();
         var aId = await (await HttpClient.PostAsJsonAsync("api/allocations", new CreateAllocationCommand(tId, cId, subId))).Content.ReadFromJsonAsync<Guid>();

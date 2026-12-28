@@ -1,12 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { api, minPassword, type PersonRow, type Role, type Session } from '../api';
+import { api, minPassword, type Agreement, type PersonRow, type Role, type Session } from '../api';
 import { Icon } from '../components/Icon';
 import {
   Chips, ConfirmDialog, FormDialog, IconButton, Loaded, PageHeader, PersonCell, SelectField, Tag, TextField, useChange,
   useDelayed,
 } from '../components/ui';
+import { date } from '../format';
 import { plural, t, type Text } from '../settings';
 
 const filters: { value: Role | 'All'; label: Text }[] = [
@@ -163,6 +164,17 @@ const roles: { value: Role; text: Text }[] = [
   { value: 'Admin', text: 'Manages the school' },
 ];
 
+/** Why there is no child of this parent to open an account for. */
+function whyNot(agreements: Agreement[]): Text {
+  if (agreements.every((item) => item.status === 'Waiting')) {
+    return '{name} has not answered yet. The parent must agree in the app first. Then you can add the child here.';
+  }
+  if (agreements.some((item) => item.status === 'Refused' && !item.studentId)) {
+    return '{name} did not agree. The parent can still agree in the app. Then you can add the child here.';
+  }
+  return '{name} has no other child waiting for an account. The parent can agree for another child in the app: Profile, My agreements.';
+}
+
 function AddPerson({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
   const classes = useQuery({ queryKey: ['classes'], queryFn: api.classes });
@@ -171,12 +183,32 @@ function AddPerson({ onClose }: { onClose: () => void }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [classId, setClassId] = useState('');
+  const [params] = useSearchParams();
+  const agreements = useQuery({ queryKey: ['agreements'], queryFn: api.agreements });
+  // The Agreements page opens this dialog for one child.
+  const wanted = agreements.data?.find((item) => item.id !== null && item.id === params.get('agreement'));
+  const [chosenParentId, setParentId] = useState<string>();
+  const [chosenAgreementId, setAgreementId] = useState<string>();
+  const parentId = chosenParentId ?? wanted?.parentId ?? '';
+  const ofParent = agreements.data?.filter((item) => item.parentId === parentId) ?? [];
+  const parents = [...new Map(agreements.data?.map((item) => [item.parentId, item.parentName])).entries()]
+    .filter((entry): entry is [string, string] => entry[0] !== null);
+  const children = ofParent.filter((item) => item.status === 'Agreed' && !item.studentId);
+  const agreement = children.find((item) => item.id === (chosenAgreementId ?? wanted?.id)) ?? children[0];
   // Kept when the account was added but the class was not, so trying again does not add it twice.
   const addedId = useRef<string>(undefined);
+  // The child of that account, because its agreement is then no longer free.
+  const addedChild = useRef<Agreement>(undefined);
 
   const add = useChange(
     async () => {
-      addedId.current ??= await api.addPerson({ username: username.trim(), password, fullName: fullName.trim(), role });
+      const person = { username: username.trim(), password, role };
+      if (!addedId.current) {
+        addedId.current = await api.addPerson(role === 'Student'
+          ? { ...person, fullName: agreement!.childName!, agreementId: agreement!.id! }
+          : { ...person, fullName: fullName.trim() });
+        addedChild.current = agreement;
+      }
       if (role === 'Student' && classId) await api.enroll(addedId.current, classId);
       return addedId.current;
     },
@@ -187,6 +219,9 @@ function AddPerson({ onClose }: { onClose: () => void }) {
     },
   );
 
+  const shown = addedChild.current ?? agreement;
+  const needsAgreement = role === 'Student' && !shown;
+
   return (
     <FormDialog
       title={t('Add person')}
@@ -194,7 +229,8 @@ function AddPerson({ onClose }: { onClose: () => void }) {
       width={600}
       action={t('Add person')}
       isBusy={add.isPending}
-      error={add.error}
+      canSubmit={!needsAgreement}
+      error={add.error ?? (role === 'Student' ? agreements.error : null)}
       onSubmit={() => add.mutate()}
       onClose={onClose}
     >
@@ -212,8 +248,40 @@ function AddPerson({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       </fieldset>
-      <TextField label={t('Full name')} icon="person" required maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} />
-      <div className="fields">
+      {role === 'Student' ? (
+        <>
+          <SelectField
+            label={t('Parent')} value={parentId} disabled={addedId.current !== undefined}
+            onChange={(e) => {
+              setParentId(e.target.value);
+              setAgreementId(undefined);
+            }}
+          >
+            <option value="">{t('Choose a parent')}</option>
+            {parents.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </SelectField>
+          {shown && (
+            <SelectField
+              label={t('Child')} value={shown.id!} disabled={addedId.current !== undefined}
+              onChange={(e) => setAgreementId(e.target.value)}
+            >
+              {(addedChild.current ? [shown] : children).map((item) => <option key={item.id} value={item.id!}>{item.childName}</option>)}
+            </SelectField>
+          )}
+          {shown && (
+            <p className="notice">{t('{name} agreed on {date}.', { name: shown.parentName!, date: date(shown.decidedAt!) })}</p>
+          )}
+          {!shown && ofParent.length > 0 && (
+            <p className="notice red" role="status">
+              <strong>{t('You cannot create this student yet')}</strong>
+              {t(whyNot(ofParent), { name: ofParent[0].parentName! })}
+            </p>
+          )}
+        </>
+      ) : (
+        <TextField label={t('Full name')} icon="person" required maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+      )}
+      {!needsAgreement && <div className="fields">
         <TextField
           label={t('Username')} required maxLength={50} autoComplete="off" autoCapitalize="none"
           value={username} onChange={(e) => setUsername(e.target.value)}
@@ -222,8 +290,8 @@ function AddPerson({ onClose }: { onClose: () => void }) {
           label={t('Password')} icon="lock" type="password" hint={t('At least {count} characters', { count: minPassword(role) })} required
           autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}
         />
-      </div>
-      {role === 'Student' && (
+      </div>}
+      {role === 'Student' && !needsAgreement && (
         <SelectField label={t('Class')} hint={t('You can change it later.')} value={classId} onChange={(e) => setClassId(e.target.value)}>
           <option value="">{t('No class yet')}</option>
           {classes.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}

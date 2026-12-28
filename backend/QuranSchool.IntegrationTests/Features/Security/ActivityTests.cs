@@ -46,7 +46,7 @@ public class ActivityTests : FunctionalTest
     public async Task Changes_ShouldBeRecorded_WithTheirNames()
     {
         await LoginAsync("admin", "admin123");
-        var student = await RegisterAsync("amine", "Amine Haddad", UserRole.Student);
+        var student = await (await RegisterStudentAsync("amine", Password, "Amine Haddad")).Content.ReadFromJsonAsync<Guid>();
         var parent = await RegisterAsync("nadia", "Nadia Haddad", UserRole.Parent);
         var teacher = await RegisterAsync("karim", "Karim Mansouri", UserRole.Teacher);
         var schoolClass = await PostAsync("api/classes", new { name = "Class A" });
@@ -65,6 +65,7 @@ public class ActivityTests : FunctionalTest
         var activity = await ReadAsync();
         activity.Items.Select(Line).Reverse().Should().Equal(
             "Added Person: Amine Haddad []",
+            "Added ParentLink: Parent Sample · Amine Haddad []",
             "Added Person: Nadia Haddad []",
             "Added Person: Karim Mansouri []",
             "Added Class: Class A []",
@@ -81,7 +82,7 @@ public class ActivityTests : FunctionalTest
         activity.Items[0].At.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
 
         var page = await ReadAsync("?page=2&pageSize=5");
-        page.TotalCount.Should().Be(12);
+        page.TotalCount.Should().Be(13);
         page.Items.Select(e => e.Kind).Should().Equal("Lesson", "Group", "Subject", "Class", "Person");
         (await HttpClient.GetAsync("api/activity?pageSize=101")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await HttpClient.GetAsync("api/activity?page=0")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
@@ -128,12 +129,14 @@ public class ActivityTests : FunctionalTest
         await LoginAsync("admin", "admin123");
         async Task<string> RefusedAsync(string username, string password, UserRole role)
         {
-            var response = await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand(username, password, "Name", role));
+            var response = role == UserRole.Student
+                ? await RegisterStudentAsync(username, password, "Name")
+                : await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand(username, password, "Name", role));
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             return await response.Content.ReadAsStringAsync();
         }
 
-        (await RefusedAsync("amine", "river 7", UserRole.Student)).Should().Contain("at least 8 characters");
+        (await RefusedAsync("omar", "river 7", UserRole.Student)).Should().Contain("at least 8 characters");
         (await RefusedAsync("salma", "blue river7", UserRole.Admin)).Should().Contain("at least 12 characters");
         (await RefusedAsync("amine", "amine2026", UserRole.Student)).Should().Contain("too easy to guess");
     }

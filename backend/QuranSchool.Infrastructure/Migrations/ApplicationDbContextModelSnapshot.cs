@@ -71,6 +71,45 @@ namespace QuranSchool.Infrastructure.Migrations
                     b.ToTable("Activity");
                 });
 
+            modelBuilder.Entity("QuranSchool.Domain.Entities.AgreementDecision", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid?>("AgreementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Answer")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.Property<Guid>("ParentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TextVersion")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgreementId");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("AgreementDecisions");
+                });
+
             modelBuilder.Entity("QuranSchool.Domain.Entities.Allocation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -232,6 +271,33 @@ namespace QuranSchool.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("AttendanceSessions");
+                });
+
+            modelBuilder.Entity("QuranSchool.Domain.Entities.ChildAgreement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChildName")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("ParentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("StudentId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("StudentId")
+                        .IsUnique();
+
+                    b.ToTable("ChildAgreements");
                 });
 
             modelBuilder.Entity("QuranSchool.Domain.Entities.Class", b =>
@@ -647,6 +713,20 @@ namespace QuranSchool.Infrastructure.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("QuranSchool.Domain.Entities.AgreementDecision", b =>
+                {
+                    b.HasOne("QuranSchool.Domain.Entities.ChildAgreement", null)
+                        .WithMany()
+                        .HasForeignKey("AgreementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("QuranSchool.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("QuranSchool.Domain.Entities.Allocation", b =>
                 {
                     b.HasOne("QuranSchool.Domain.Entities.Class", "Class")
@@ -713,6 +793,20 @@ namespace QuranSchool.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Allocation");
+                });
+
+            modelBuilder.Entity("QuranSchool.Domain.Entities.ChildAgreement", b =>
+                {
+                    b.HasOne("QuranSchool.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("QuranSchool.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("QuranSchool.Domain.Entities.Enrollment", b =>

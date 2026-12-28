@@ -41,7 +41,7 @@ public class RegisterUserCommandValidatorTests
     [Fact]
     public void Should_HaveError_When_FullNameIsEmpty()
     {
-        var command = new RegisterUserCommand("username", "Password123", "", UserRole.Student);
+        var command = new RegisterUserCommand("username", "Password123", "", UserRole.Teacher);
         var result = _validator.TestValidate(command);
         result.ShouldHaveValidationErrorFor(x => x.FullName);
     }

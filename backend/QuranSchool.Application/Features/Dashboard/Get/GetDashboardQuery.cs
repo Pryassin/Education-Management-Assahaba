@@ -13,6 +13,7 @@ public record GroupWithoutTeacherResponse(
     string SubjectName);
 
 /// <summary>The size of the school, and what an admin still has to set up.</summary>
+/// <param name="BlockedStudents">Students who cannot log in, because a parent refused or withdrew the agreement.</param>
 public record DashboardResponse(
     int Students,
     int Teachers,
@@ -22,6 +23,7 @@ public record DashboardResponse(
     int Subjects,
     int Lessons,
     int DeletionRequests,
+    int BlockedStudents,
     List<PersonResponse> StudentsWithoutClass,
     List<PersonResponse> ParentsWithoutChildren,
     List<GroupWithoutTeacherResponse> GroupsWithoutTeacher);

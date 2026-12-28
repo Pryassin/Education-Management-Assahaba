@@ -220,6 +220,62 @@ export const french = {
   'Only the first {count} are shown. Search to find the others.':
     'Seuls les {count} premiers sont affichés. Faites une recherche pour trouver les autres.',
 
+  // Agreements
+  'Agreements': 'Accords',
+  'What parents decided, for each child': 'Ce que les parents ont décidé, pour chaque enfant',
+  'Waiting': 'En attente',
+  'Agreed': 'Accepté',
+  'Refused': 'Refusé',
+  'Withdrawn': 'Retiré',
+  'Decision': 'Décision',
+  'Child': 'Enfant',
+  'Agreement': 'Accord',
+  'Student account': 'Compte de l’élève',
+  'Search by name': 'Rechercher par nom',
+  'Nobody is in this list.': 'Il n’y a personne dans cette liste.',
+  'No name yet': 'Pas encore de nom',
+  'Name not kept': 'Nom non conservé',
+  'No parent linked': 'Aucun parent associé',
+  'Login blocked': 'Connexion bloquée',
+  'Create account': 'Créer le compte',
+  'Create the account of {name}': 'Créer le compte de {name}',
+  'Not possible yet': 'Pas encore possible',
+  'Not allowed': 'Non autorisé',
+  'Open': 'Ouvert',
+  '{count} student cannot log in': '{count} élève ne peut pas se connecter',
+  '{count} students cannot log in': '{count} élèves ne peuvent pas se connecter',
+  'An agreement was withdrawn': 'Un accord a été retiré',
+  'A parent did not agree': 'Un parent n’a pas accepté',
+  '{parent} withdrew the agreement for {name} on {date}. {name} can no longer log in.':
+    '{parent} a retiré l’accord pour {name} le {date}. {name} ne peut plus se connecter.',
+  '{parent} did not agree for {name} on {date}. {name} can no longer log in.':
+    '{parent} n’a pas accepté pour {name} le {date}. {name} ne peut plus se connecter.',
+  'The name of a child without an account appears here only after the parent has agreed.':
+    'Le nom d’un enfant sans compte n’apparaît ici qu’après l’accord du parent.',
+  'Choose a parent': 'Choisir un parent',
+  '{name} agreed on {date}.': '{name} a accepté le {date}.',
+  'You cannot create this student yet': 'Vous ne pouvez pas encore créer cet élève',
+  '{name} has not answered yet. The parent must agree in the app first. Then you can add the child here.':
+    '{name} n’a pas encore répondu. Le parent doit d’abord accepter dans l’application. Vous pourrez ensuite ajouter l’enfant ici.',
+  '{name} did not agree. The parent can still agree in the app. Then you can add the child here.':
+    '{name} n’a pas accepté. Le parent peut encore accepter dans l’application. Vous pourrez ensuite ajouter l’enfant ici.',
+  '{name} has no other child waiting for an account. The parent can agree for another child in the app: Profile, My agreements.':
+    '{name} n’a pas d’autre enfant en attente d’un compte. Le parent peut accepter pour un autre enfant dans l’application : Profil, Mes accords.',
+  'This student can no longer log in': 'Cet élève ne peut plus se connecter',
+  '{parent} withdrew the agreement on {date}. {name} can log in again only if a parent agrees again.':
+    '{parent} a retiré l’accord le {date}. {name} ne pourra se reconnecter que si un parent accepte à nouveau.',
+  '{parent} did not agree on {date}. {name} can log in again only if a parent agrees.':
+    '{parent} n’a pas accepté le {date}. {name} ne pourra se reconnecter que si un parent accepte.',
+  'Parent’s agreement': 'Accord du parent',
+  'Agreements for {name}': 'Accords pour {name}',
+  'No parent has answered yet. The student can log in as before, and a linked parent is asked in the app.':
+    'Aucun parent n’a encore répondu. L’élève peut se connecter comme avant, et un parent associé est interrogé dans l’application.',
+  'Date and time': 'Date et heure',
+  'Version {version}, {language}': 'Version {version}, {language}',
+  'English': 'anglais',
+  'French': 'français',
+  'The history cannot be changed or deleted here.': 'L’historique ne peut être ni modifié ni supprimé ici.',
+
   // Classes
   '{classes} with {students}': '{classes}, {students}',
   'Add class': 'Ajouter une classe',
@@ -363,6 +419,9 @@ export const french = {
 
 /** The messages of the backend that an admin can get. See DomainErrors.cs. */
 export const frenchServerErrors: Record<string, string> = {
+  'A parent must agree in the app before this student gets an account.':
+    'Un parent doit accepter dans l’application avant que cet élève ait un compte.',
+  'This child already has an account.': 'Cet enfant a déjà un compte.',
   'Invalid username or password.': 'Nom d’utilisateur ou mot de passe incorrect.',
   'Too many wrong passwords. Wait 15 minutes and try again.':
     'Trop de mots de passe incorrects. Attendez 15 minutes et réessayez.',

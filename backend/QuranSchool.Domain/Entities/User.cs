@@ -32,7 +32,7 @@ public class User : Entity
     /// <summary>When the user asked to delete their account. An admin has to accept it.</summary>
     public DateTime? DeletionRequestedAt { get; private set; }
 
-    /// <summary>Changes with the password. Sessions that were made for an older version are refused.</summary>
+    /// <summary>Changes with the password, and when the user may no longer log in. Sessions that were made for an older version are refused.</summary>
     public int SessionVersion { get; private set; }
 
     public static Result<User> Create(string username, string passwordHash, string fullName, UserRole role)
@@ -70,6 +70,9 @@ public class User : Entity
     public void RequestDeletion() => DeletionRequestedAt ??= DateTime.UtcNow;
 
     public void ClearDeletionRequest() => DeletionRequestedAt = null;
+
+    /// <summary>Logs the user out everywhere.</summary>
+    public void EndSessions() => SessionVersion++;
 
     private static string? TrimToNull(string? value) =>
         string.IsNullOrWhiteSpace(value) ? null : value.Trim();

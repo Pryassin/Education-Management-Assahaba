@@ -9,7 +9,8 @@ import {
   Avatar, ConfirmDialog, ErrorText, FormDialog, IconButton, Loaded, PageHeader, PersonCell, SectionTitle, SubjectTag, submit,
   Tag, TextField, useChange,
 } from '../components/ui';
-import { classList, list } from '../format';
+import { classList, date, dateTime, list } from '../format';
+import { StatusTag } from './Agreements';
 import { DeletePerson, roleColors } from './People';
 import { plural, t, type Text } from '../settings';
 
@@ -31,9 +32,12 @@ export function PersonPage({ session }: { session: Session }) {
       </PageHeader>
       <Loaded queries={[person]}>
         {() => (
+          <>
+          {isBlocked(data!) && <BlockedNotice student={data!} />}
           <div className="details">
             <AccountForm key={data!.id} person={data!} isOwn={data!.username === session.username} />
             <div className="details-main">
+              {data!.role === 'Student' && <Decisions student={data!} />}
               {data!.role === 'Student' && <StudentClasses student={data!} />}
               {data!.role === 'Student' && <StudentParents student={data!} />}
               {data!.role === 'Parent' && <Children parent={data!} />}
@@ -42,6 +46,7 @@ export function PersonPage({ session }: { session: Session }) {
               <ContactForm key={data!.id} person={data!} />
             </div>
           </div>
+          </>
         )}
       </Loaded>
       {isDeleting && data && (
@@ -70,6 +75,54 @@ function describe(person: PersonDetails): string {
   }
 }
 
+/** The newest decision counts. A student whose parents were never asked can log in. */
+const isBlocked = (person: PersonDetails) => person.agreements.length > 0 && person.agreements[0].answer !== 'Agreed';
+
+function BlockedNotice({ student }: { student: PersonDetails }) {
+  const { answer, parentName, at } = student.agreements[0];
+  return (
+    <p className="notice red">
+      <strong>{t('This student can no longer log in')}</strong>
+      {t(answer === 'Withdrawn'
+        ? '{parent} withdrew the agreement on {date}. {name} can log in again only if a parent agrees again.'
+        : '{parent} did not agree on {date}. {name} can log in again only if a parent agrees.',
+      { parent: parentName, date: date(at), name: student.fullName })}
+    </p>
+  );
+}
+
+function Decisions({ student }: { student: PersonDetails }) {
+  return (
+    <>
+      <SectionTitle title={t('Parent’s agreement')} />
+      {student.agreements.length === 0 ? (
+        <p className="text">{t('No parent has answered yet. The student can log in as before, and a linked parent is asked in the app.')}</p>
+      ) : (
+        <>
+          <div className="table">
+            <table className="small-table" aria-label={t('Agreements for {name}', { name: student.fullName })}>
+              <thead><tr><th>{t('Decision')}</th><th>{t('Parent')}</th><th>{t('Date and time')}</th><th>{t('Text')}</th></tr></thead>
+              <tbody>
+                {student.agreements.map((item) => (
+                  <tr key={item.at}>
+                    <th scope="row"><StatusTag status={item.answer} /></th>
+                    <td>{item.parentName}</td>
+                    <td className="muted">{dateTime(item.at)}</td>
+                    <td className="muted">
+                      {t('Version {version}, {language}', { version: item.textVersion, language: t(item.language === 'fr' ? 'French' : 'English') })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="small">{t('The history cannot be changed or deleted here.')}</p>
+        </>
+      )}
+    </>
+  );
+}
+
 function AccountForm({ person, isOwn }: { person: PersonDetails; isOwn: boolean }) {
   const [fullName, setFullName] = useState(person.fullName);
   const [password, setPassword] = useState('');
@@ -90,6 +143,7 @@ function AccountForm({ person, isOwn }: { person: PersonDetails; isOwn: boolean 
         <Avatar name={person.fullName} size={96} />
         <strong>{person.fullName}</strong>
         <Tag color={roleColors[person.role]}>{t(person.role)}</Tag>
+        {isBlocked(person) && <Tag color="red">{t('Login blocked')}</Tag>}
       </div>
       <TextField label={t('Full name')} required maxLength={100} value={fullName} onChange={(e) => edit(() => setFullName(e.target.value))} />
       <div className="stack-2">

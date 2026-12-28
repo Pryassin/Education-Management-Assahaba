@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router';
 import { readSession, saveSession, setOnExpired, type Session } from './api';
 import { Layout } from './components/Layout';
 import { Activity } from './pages/Activity';
+import { Agreements } from './pages/Agreements';
 import { ClassDetails } from './pages/ClassDetails';
 import { Classes } from './pages/Classes';
 import { Home } from './pages/Home';
@@ -41,6 +42,7 @@ export function App() {
         <Route index element={<Home />} />
         <Route path="people" element={<People session={session} />} />
         <Route path="people/:id" element={<PersonPage session={session} />} />
+        <Route path="agreements" element={<Agreements />} />
         <Route path="classes" element={<Classes />} />
         <Route path="classes/:id" element={<ClassDetails />} />
         <Route path="subjects" element={<Subjects />} />

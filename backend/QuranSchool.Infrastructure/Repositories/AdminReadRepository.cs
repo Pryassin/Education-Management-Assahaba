@@ -128,7 +128,8 @@ public class AdminReadRepository : IAdminReadRepository
             classes,
             groups,
             parents,
-            children);
+            children,
+            []);
     }
 
     public async Task<List<EnrollmentResponse>> GetEnrollmentsAsync(CancellationToken cancellationToken = default)
@@ -190,6 +191,15 @@ public class AdminReadRepository : IAdminReadRepository
             .Select(a => new GroupWithoutTeacherResponse(a.Id, a.ClassId, a.Class!.Name, a.SubjectId, a.Subject!.Name))
             .ToListAsync(cancellationToken);
 
+        // Students who cannot log in, because the newest decision is not an agreement.
+        var blockedStudents = await _dbContext.ChildAgreements
+            .CountAsync(a => _dbContext.Users.Any(u => u.Id == a.StudentId) &&
+                _dbContext.AgreementDecisions
+                    .Where(d => d.AgreementId == a.Id)
+                    .OrderByDescending(d => d.Id)
+                    .Select(d => d.Answer)
+                    .First() != AgreementAnswer.Agreed, cancellationToken);
+
         return new DashboardResponse(
             roles.GetValueOrDefault(UserRole.Student),
             roles.GetValueOrDefault(UserRole.Teacher),
@@ -200,6 +210,7 @@ public class AdminReadRepository : IAdminReadRepository
             await _dbContext.Lessons.CountAsync(l => !l.Allocation!.Class!.IsDeleted &&
                 !l.Allocation.Subject!.IsDeleted && !l.Allocation.Teacher!.IsDeleted, cancellationToken),
             await _dbContext.Users.CountAsync(u => u.DeletionRequestedAt != null, cancellationToken),
+            blockedStudents,
             studentsWithoutClass,
             parentsWithoutChildren,
             groupsWithoutTeacher);

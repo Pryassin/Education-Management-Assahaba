@@ -29,7 +29,7 @@ public class UsersControllerTests : FunctionalTest
     {
         // Arrange
         await AuthenticateAsAdminAsync();
-        var registerResponse = await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("upd_user", "River123!", "Old Name", UserRole.Student));
+        var registerResponse = await RegisterStudentAsync("upd_user", "River123!", "Old Name");
         var userId = await registerResponse.Content.ReadFromJsonAsync<Guid>();
 
         var request = new UpdateUserRequest("New Name", "NewPass123!");
@@ -47,7 +47,7 @@ public class UsersControllerTests : FunctionalTest
         // Arrange
         await AuthenticateAsAdminAsync();
         var pId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("p_link", "River123!", "P", UserRole.Parent))).Content.ReadFromJsonAsync<Guid>();
-        var sId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_link", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var sId = await (await RegisterStudentAsync("s_link", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
 
         // Act
         var response = await HttpClient.PostAsJsonAsync($"api/users/{pId}/students", sId);
@@ -95,8 +95,7 @@ public class UsersControllerTests : FunctionalTest
         await AuthenticateAsAdminAsync();
         
         // Create a user to delete
-        var registerCommand = new RegisterUserCommand("deleteme", "River123!", "Delete Me", UserRole.Student);
-        var registerResponse = await HttpClient.PostAsJsonAsync("api/users/register", registerCommand);
+        var registerResponse = await RegisterStudentAsync("deleteme", "River123!", "Delete Me");
         var userId = await registerResponse.Content.ReadFromJsonAsync<Guid>();
 
         // Act

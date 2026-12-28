@@ -139,7 +139,7 @@ public class AssignmentsControllerTests : FunctionalTest
         // Arrange
         var adminToken = await AuthenticateAsync("admin", "admin123");
         SetAuthToken(adminToken);
-        await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_asg", "River123!", "S", UserRole.Student));
+        await RegisterStudentAsync("s_asg", "River123!", "S");
 
         var studentToken = await AuthenticateAsync("s_asg", "River123!");
         SetAuthToken(studentToken);

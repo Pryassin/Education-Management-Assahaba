@@ -37,6 +37,7 @@ public static class DependencyInjection
         services.AddScoped<IAttendanceRepository, AttendanceRepository>();
         services.AddScoped<ILessonRepository, LessonRepository>();
         services.AddScoped<INewsRepository, NewsRepository>();
+        services.AddScoped<IAgreementRepository, AgreementRepository>();
         services.AddScoped<IAdminReadRepository, AdminReadRepository>();
         services.AddScoped<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();

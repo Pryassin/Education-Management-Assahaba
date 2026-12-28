@@ -7,11 +7,15 @@ import { api, readSession, saveSession, type Dashboard } from './api';
 import { App } from './App';
 
 const dashboard: Dashboard = {
-  students: 2, teachers: 1, parents: 0, admins: 1, classes: 1, subjects: 1, lessons: 0, deletionRequests: 1,
+  students: 2, teachers: 1, parents: 0, admins: 1, classes: 1, subjects: 1, lessons: 0, deletionRequests: 1, blockedStudents: 0,
   studentsWithoutClass: [{ id: 's2', username: 'ilyas.k', fullName: 'Ilyas Kadiri' }],
   parentsWithoutChildren: [],
   groupsWithoutTeacher: [{ allocationId: 'g1', classId: 'c1', className: 'Class A', subjectId: 'j1', subjectName: 'Arabic' }],
 };
+/** Invented people. */
+const decision = { id: null, studentId: null, childName: null, parentId: 'p1', parentName: 'Karim Bensalem', status: 'Waiting', decidedAt: null };
+const agreed = { ...decision, id: 'g1', childName: 'Hana Belkacem', status: 'Agreed', decidedAt: '2026-12-28T10:00:00Z' };
+const nadia = { ...decision, parentId: 'p2', parentName: 'Nadia Haddad' };
 const person = { id: 's1', username: 'amine.h', fullName: 'Amine Haddad', role: 'Student', classes: ['Class A'], subjects: [], childrenCount: 0 };
 
 type Answer = { status?: number; body?: unknown };
@@ -24,6 +28,7 @@ beforeEach(() => {
     'GET /dashboard': { body: dashboard },
     'GET /lessons': { body: [] },
     'GET /classes': { body: [{ id: 'c1', name: 'Class A' }] },
+    'GET /agreements': { body: [agreed, nadia] },
     'GET /users': { body: { items: [person], page: 1, pageSize: 8, totalCount: 1 } },
     'GET /users/deletion-requests': { body: [{ ...person, userId: 's1', requestedAt: '2026-12-26T10:00:00Z' }] },
   };
@@ -85,7 +90,7 @@ test('trying again does not add a person twice', async () => {
   answers['POST /enrollments'] = { status: 500, body: {} };
   open('/people?add');
   const dialog = within(await screen.findByRole('dialog'));
-  await user.type(dialog.getByLabelText('Full name'), 'Hana Belkacem');
+  await user.selectOptions(await dialog.findByLabelText('Parent'), await dialog.findByRole('option', { name: 'Karim Bensalem' }));
   await user.type(dialog.getByLabelText('Username'), 'hana.b');
   await user.type(dialog.getByLabelText('Password'), 'sample123');
   await dialog.findByRole('option', { name: 'Class A' });
@@ -93,11 +98,13 @@ test('trying again does not add a person twice', async () => {
   await user.click(dialog.getByRole('button', { name: 'Add person' }));
   await dialog.findByRole('alert');
 
+  // The agreement is used now, and only the class is still missing.
+  answers['GET /agreements'] = { body: [{ ...agreed, studentId: 'new' }, nadia] };
   answers['POST /enrollments'] = { body: 'enrollment' };
   await user.click(dialog.getByRole('button', { name: 'Add person' }));
   await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(requests('POST /users/register').map((item) => item.body)).toEqual([
-    { username: 'hana.b', password: 'sample123', fullName: 'Hana Belkacem', role: 2 },
+    { username: 'hana.b', password: 'sample123', fullName: 'Hana Belkacem', role: 2, agreementId: 'g1' },
   ]);
   expect(requests('POST /enrollments').at(-1)?.body).toEqual({ studentId: 'new', classId: 'c1' });
 });
@@ -123,7 +130,7 @@ test('admins change contact details, and only what they changed is sent', async 
   answers['GET /users/s1'] = {
     body: {
       ...person, email: 'amine@example.com', phoneNumber: null, address: '1 Main St', photoId: null,
-      classes: [], groups: [], parents: [], children: [],
+      classes: [], groups: [], parents: [], children: [], agreements: [],
     },
   };
   answers['PUT /users/s1'] = {};
@@ -146,7 +153,7 @@ test('admins see whether the password of a person was changed', async () => {
   const user = userEvent.setup();
   logIn();
   answers['GET /users/s1'] = {
-    body: { ...person, email: null, phoneNumber: null, address: null, photoId: null, classes: [], groups: [], parents: [], children: [] },
+    body: { ...person, email: null, phoneNumber: null, address: null, photoId: null, classes: [], groups: [], parents: [], children: [], agreements: [] },
   };
   open('/people/s1');
   const password = await screen.findByLabelText('New password');
@@ -237,6 +244,7 @@ test('admins need a longer password than the others', async () => {
   logIn();
   open('/people?add');
   const dialog = within(await screen.findByRole('dialog'));
+  await user.click(dialog.getByRole('radio', { name: /^Teacher/ }));
   dialog.getByText('At least 8 characters');
   await user.click(dialog.getByRole('radio', { name: /^Admin/ }));
   dialog.getByText('At least 12 characters');
@@ -286,4 +294,75 @@ test('too many wrong passwords are explained at once', async () => {
   await user.click(screen.getByRole('button', { name: 'Log in' }));
   expect((await screen.findByRole('alert')).textContent).toContain('Wait 15 minutes');
   expect(requests('POST /auth/login')).toHaveLength(1);
+});
+
+test('a student needs the agreement of a parent', async () => {
+  const user = userEvent.setup();
+  logIn();
+  open('/people?add');
+  const dialog = within(await screen.findByRole('dialog'));
+  const add = dialog.getByRole<HTMLButtonElement>('button', { name: 'Add person' });
+  expect(add.disabled).toBe(true);
+
+  await user.selectOptions(dialog.getByLabelText('Parent'), await dialog.findByRole('option', { name: 'Nadia Haddad' }));
+  dialog.getByText('You cannot create this student yet');
+  dialog.getByText(/^Nadia Haddad has not answered yet/);
+  expect(dialog.queryByLabelText('Username')).toBeNull();
+  expect(add.disabled).toBe(true);
+
+  await user.selectOptions(dialog.getByLabelText('Parent'), 'Karim Bensalem');
+  dialog.getByText('Karim Bensalem agreed on December 28.');
+  dialog.getByRole('option', { name: 'Hana Belkacem' });
+  expect(add.disabled).toBe(false);
+  // The others need no agreement.
+  await user.selectOptions(dialog.getByLabelText('Parent'), 'Nadia Haddad');
+  await user.click(dialog.getByRole('radio', { name: /Teacher/ }));
+  expect(add.disabled).toBe(false);
+});
+
+test('admins see what every parent decided, in their language', async () => {
+  const user = userEvent.setup();
+  logIn();
+  const sara = { ...agreed, id: 'g2', studentId: 's9', childName: 'Sara Bensalem', status: 'Withdrawn' };
+  answers['GET /agreements'] = {
+    body: [agreed, sara, nadia, { ...nadia, parentId: 'p3', parentName: 'Omar Alaoui', status: 'Refused', decidedAt: agreed.decidedAt }],
+  };
+  answers['GET /dashboard'] = { body: { ...dashboard, blockedStudents: 1 } };
+  open('/agreements');
+  await screen.findByText('An agreement was withdrawn');
+  screen.getByLabelText('1 student cannot log in');
+  const rows = within(screen.getByRole('table')).getAllByRole('row').slice(1).map((row) => row.textContent);
+  expect(rows).toEqual([
+    'HBHana BelkacemKarim BensalemAgreedDecember 28Create account',
+    'SBSara BensalemKarim BensalemWithdrawnDecember 28Login blocked',
+    'No name yetNadia HaddadWaiting–Not possible yet',
+    'Name not keptOmar AlaouiRefusedDecember 28Not allowed',
+  ]);
+
+  await user.click(screen.getByRole('button', { name: 'Refused' }));
+  expect(screen.getAllByRole('row')).toHaveLength(2);
+  await user.click(screen.getByRole('button', { name: 'Français' }));
+  screen.getByRole('heading', { name: 'Accords' });
+  screen.getByText('Karim Bensalem a retiré l’accord pour Sara Bensalem le 28 décembre. Sara Bensalem ne peut plus se connecter.');
+  await user.click(screen.getByRole('button', { name: 'Tous' }));
+  await user.click(screen.getByRole('link', { name: 'Créer le compte de Hana Belkacem' }));
+  const dialog = within(await screen.findByRole('dialog'));
+  dialog.getByText('Karim Bensalem a accepté le 28 décembre.');
+});
+
+test('a blocked student shows why, with the whole history', async () => {
+  logIn();
+  const decisions = [
+    { answer: 'Withdrawn', parentName: 'Karim Bensalem', at: '2026-12-28T10:00:00Z', textVersion: 1, language: 'fr' },
+    { answer: 'Agreed', parentName: 'Karim Bensalem', at: '2026-12-20T10:00:00Z', textVersion: 1, language: 'fr' },
+  ];
+  answers['GET /users/s1'] = {
+    body: { ...person, email: null, phoneNumber: null, address: null, photoId: null, classes: [], groups: [], parents: [], children: [], agreements: decisions },
+  };
+  open('/people/s1');
+  await screen.findByText('This student can no longer log in');
+  screen.getByText('Login blocked');
+  const history = within(screen.getByRole('table', { name: 'Agreements for Amine Haddad' }));
+  expect(history.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Withdrawn', 'Agreed']);
+  expect(history.getAllByText('Version 1, French')).toHaveLength(2);
 });

@@ -33,6 +33,23 @@ public static class DomainErrors
         public static readonly Error InvalidCredentials = Error.Unauthorized("Auth.InvalidCredentials", "Invalid username or password.");
         public static readonly Error TooManyAttempts = Error.TooManyRequests("Auth.TooManyAttempts", "Too many wrong passwords. Wait 15 minutes and try again.");
         public static readonly Error SessionEnded = Error.Unauthorized("Auth.SessionEnded", "The session has ended. Log in again.");
+        // Only after the right password, so nobody else learns it.
+        public static readonly Error NoAgreement = Error.Unauthorized("Auth.NoAgreement", "This student can no longer log in, because a parent does not agree. Ask a parent or the school.");
+    }
+
+    public static class Agreement
+    {
+        // The same answer for a child of somebody else, so nobody learns that the child exists.
+        public static readonly Error NotFound = Error.NotFound("Agreement.NotFound", "This child is not one of your children.");
+        public static readonly Error OldText = Error.Conflict("Agreement.OldText", "The text has changed. Update the app and read it again.");
+        public static readonly Error UnknownLanguage = Error.Validation("Agreement.UnknownLanguage", "The language of the text must be English or French.");
+        public static readonly Error NotTicked = Error.Validation("Agreement.NotTicked", "The parent has to agree for each child.");
+        public static readonly Error InvalidChild = Error.Validation("Agreement.InvalidChild", "Give the full name of each child, up to 100 characters.");
+        public static readonly Error InvalidCount = Error.Validation("Agreement.InvalidCount", "Agree for 1 to 10 children at a time.");
+        public static readonly Error AlreadyAgreed = Error.Conflict("Agreement.AlreadyAgreed", "You already agreed for this child.");
+        public static readonly Error NotAgreed = Error.Conflict("Agreement.NotAgreed", "There is no agreement for this child to withdraw.");
+        public static readonly Error Required = Error.Validation("Agreement.Required", "A parent must agree in the app before this student gets an account.");
+        public static readonly Error AccountExists = Error.Conflict("Agreement.AccountExists", "This child already has an account.");
     }
 
     public static class Class

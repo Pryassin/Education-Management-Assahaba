@@ -38,6 +38,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<AttendanceSession> AttendanceSessions { get; set; }
     public DbSet<AttendanceRecord> AttendanceRecords { get; set; }
     public DbSet<ActivityEntry> Activity { get; set; }
+    public DbSet<ChildAgreement> ChildAgreements { get; set; }
+    public DbSet<AgreementDecision> AgreementDecisions { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

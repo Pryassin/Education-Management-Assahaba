@@ -112,8 +112,7 @@ public class SessionTests : FunctionalTest
     private async Task<Guid> AddStudentAsync(LoginResponse admin)
     {
         Use(admin.Token);
-        var response = await HttpClient.PostAsJsonAsync(
-            "api/users/register", new RegisterUserCommand("student", Password, "Student", UserRole.Student));
+        var response = await RegisterStudentAsync("student", Password, "Student");
         response.EnsureSuccessStatusCode();
         return await response.Content.ReadFromJsonAsync<Guid>();
     }

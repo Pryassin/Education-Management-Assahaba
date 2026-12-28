@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Domain.Abstractions;
+using QuranSchool.Domain.Enums;
 using QuranSchool.Domain.Errors;
 
 namespace QuranSchool.Application.Features.Auth.Login;
@@ -17,6 +18,7 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
     private readonly ILoginAttempts _attempts;
     private readonly IUserContext _userContext;
     private readonly SessionIssuer _sessions;
+    private readonly IAgreementRepository _agreements;
     private readonly ILogger<LoginCommandHandler> _logger;
 
     public LoginCommandHandler(
@@ -25,6 +27,7 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
         ILoginAttempts attempts,
         IUserContext userContext,
         SessionIssuer sessions,
+        IAgreementRepository agreements,
         ILogger<LoginCommandHandler> logger)
     {
         _userRepository = userRepository;
@@ -32,6 +35,7 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
         _attempts = attempts;
         _userContext = userContext;
         _sessions = sessions;
+        _agreements = agreements;
         _logger = logger;
     }
 
@@ -56,6 +60,11 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
         }
 
         _attempts.Succeed(request.Username, address);
+        if (user.Role == UserRole.Student && await _agreements.IsLoginBlockedAsync(user.Id, cancellationToken))
+        {
+            return Result<LoginResponse>.Failure(DomainErrors.Auth.NoAgreement);
+        }
+
         return await _sessions.StartAsync(user, request.StaySignedIn, cancellationToken);
     }
 }

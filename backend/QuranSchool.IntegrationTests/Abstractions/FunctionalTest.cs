@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using QuranSchool.Application.Features.Users.Register;
+using QuranSchool.Domain.Entities;
+using QuranSchool.Domain.Enums;
 using QuranSchool.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 using Xunit;
@@ -85,6 +88,26 @@ public abstract class FunctionalTest : IAsyncLifetime
         using var scope = ServiceProvider.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         await context.Database.EnsureCreatedAsync();
+    }
+
+    /// <summary>Registers a student as the logged in admin. A new parent agreed first.</summary>
+    protected async Task<HttpResponseMessage> RegisterStudentAsync(string username, string password, string fullName)
+    {
+        Guid agreementId;
+        using (var scope = ServiceProvider.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var parent = User.Create($"parent-of-{username}", "none", "Parent Sample", UserRole.Parent).Value;
+            var child = ChildAgreement.ForNewChild(parent.Id, fullName);
+            context.AddRange(
+                parent, child,
+                new AgreementDecision(child.Id, parent.Id, AgreementAnswer.Agreed, AgreementText.CurrentVersion, "en"));
+            await context.SaveChangesAsync();
+            agreementId = child.Id;
+        }
+
+        return await HttpClient.PostAsJsonAsync(
+            "api/users/register", new RegisterUserCommand(username, password, fullName, UserRole.Student, agreementId));
     }
 
     public async Task DisposeAsync()

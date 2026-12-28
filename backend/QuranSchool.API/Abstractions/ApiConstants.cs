@@ -103,6 +103,14 @@ public static class ApiRoutes
         public const string Children = "children";
         public const string ChildAssignments = "children/{studentId}/assignments";
         public const string ChildAttendance = "children/{studentId}/attendance";
+        public const string Agreements = "agreements";
+        public const string RefuseAgreement = "agreements/refuse";
+        public const string WithdrawAgreement = "agreements/{agreementId:guid}/withdraw";
+    }
+
+    public static class Agreements
+    {
+        public const string BaseRoute = $"{Base}/agreements";
     }
 
     public static class Files

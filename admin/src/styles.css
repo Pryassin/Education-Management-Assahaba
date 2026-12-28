@@ -94,6 +94,8 @@ a:hover { color: var(--green-dark); }
 .error { font-size: 14px; font-weight: 500; color: var(--red); }
 .success { font-size: 14px; font-weight: 500; color: var(--green); }
 .notice { padding: 12px 16px; border-radius: 12px; background: var(--mint); font-size: 14px; }
+.notice.red { background: var(--red-tint); color: var(--text); }
+.notice strong { display: block; font-weight: 500; }
 .green-text { color: var(--green); font-weight: inherit; }
 .link { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: none; }
 .plain { text-decoration: none; }

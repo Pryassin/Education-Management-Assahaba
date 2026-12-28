@@ -87,7 +87,7 @@ public class SubmissionsControllerTests : FunctionalTest
         SetAuthToken(adminToken);
 
         var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_sub", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_sub", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("s_sub", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Sub"))).Content.ReadFromJsonAsync<Guid>();
         var subjectId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Sub"))).Content.ReadFromJsonAsync<Guid>();
         
@@ -116,7 +116,7 @@ public class SubmissionsControllerTests : FunctionalTest
         SetAuthToken(adminToken);
 
         var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_grade", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_grade", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("s_grade", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Grade"))).Content.ReadFromJsonAsync<Guid>();
         var subjectId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Grade"))).Content.ReadFromJsonAsync<Guid>();
         
@@ -148,7 +148,7 @@ public class SubmissionsControllerTests : FunctionalTest
         SetAuthToken(adminToken);
 
         var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_grade_null", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_grade_null", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("s_grade_null", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Grade_Null"))).Content.ReadFromJsonAsync<Guid>();
         var subjectId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Grade_Null"))).Content.ReadFromJsonAsync<Guid>();
         
@@ -180,7 +180,7 @@ public class SubmissionsControllerTests : FunctionalTest
         SetAuthToken(adminToken);
 
         var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_fob_g", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_fob_g", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("s_fob_g", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Fob_G"))).Content.ReadFromJsonAsync<Guid>();
         var subjectId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Fob_G"))).Content.ReadFromJsonAsync<Guid>();
         var allocationId = await (await HttpClient.PostAsJsonAsync("api/allocations", new CreateAllocationCommand(teacherId, classId, subjectId))).Content.ReadFromJsonAsync<Guid>();
@@ -222,7 +222,7 @@ public class SubmissionsControllerTests : FunctionalTest
         SetAuthToken(adminToken);
 
         var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_bad", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_bad", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("s_bad", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Bad"))).Content.ReadFromJsonAsync<Guid>();
         var subjectId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Bad"))).Content.ReadFromJsonAsync<Guid>();
         
@@ -254,7 +254,7 @@ public class SubmissionsControllerTests : FunctionalTest
         SetAuthToken(adminToken);
 
         var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_del", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var studentId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_del", "River123!", "S", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var studentId = await (await RegisterStudentAsync("s_del", "River123!", "S")).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Del"))).Content.ReadFromJsonAsync<Guid>();
         var subjectId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Del"))).Content.ReadFromJsonAsync<Guid>();
         var allocationId = await (await HttpClient.PostAsJsonAsync("api/allocations", new CreateAllocationCommand(teacherId, classId, subjectId))).Content.ReadFromJsonAsync<Guid>();
@@ -304,8 +304,8 @@ public class SubmissionsControllerTests : FunctionalTest
         SetAuthToken(adminToken);
 
         var teacherId = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("t_fob_del", "River123!", "T", UserRole.Teacher))).Content.ReadFromJsonAsync<Guid>();
-        var studentId1 = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_fob_del1", "River123!", "S1", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
-        var studentId2 = await (await HttpClient.PostAsJsonAsync("api/users/register", new RegisterUserCommand("s_fob_del2", "River123!", "S2", UserRole.Student))).Content.ReadFromJsonAsync<Guid>();
+        var studentId1 = await (await RegisterStudentAsync("s_fob_del1", "River123!", "S1")).Content.ReadFromJsonAsync<Guid>();
+        var studentId2 = await (await RegisterStudentAsync("s_fob_del2", "River123!", "S2")).Content.ReadFromJsonAsync<Guid>();
         var classId = await (await HttpClient.PostAsJsonAsync("api/classes", new CreateClassCommand("C_Fob_Del"))).Content.ReadFromJsonAsync<Guid>();
         var subjectId = await (await HttpClient.PostAsJsonAsync("api/subjects", new CreateSubjectCommand("S_Fob_Del"))).Content.ReadFromJsonAsync<Guid>();
         var allocationId = await (await HttpClient.PostAsJsonAsync("api/allocations", new CreateAllocationCommand(teacherId, classId, subjectId))).Content.ReadFromJsonAsync<Guid>();
