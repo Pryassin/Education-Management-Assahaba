@@ -66,9 +66,12 @@ public class HomeworkFlowTests : FunctionalTest
             schoolClass,
             subject,
             allocation,
-            assignment,
             Enrollment.Create(student.Id, schoolClass.Id).Value,
             ParentStudent.Create(parent.Id, student.Id).Value);
+        await context.SaveChangesAsync();
+
+        // Sent after the student joined the class.
+        context.Add(assignment);
         await context.SaveChangesAsync();
 
         (_teacherId, _studentId, _assignmentId) = (teacher.Id, student.Id, assignment.Id);
@@ -216,6 +219,58 @@ public class HomeworkFlowTests : FunctionalTest
         (await SubmitAsync(file.Id)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await SubmitAsync()).StatusCode.Should().Be(HttpStatusCode.OK);
         (await GetMyAssignmentAsync()).Submission!.Files.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task GetMy_ShouldHideHomeworkFromBeforeTheStudentJoined()
+    {
+        await ArrangeAsync();
+        using var scope = ServiceProvider.CreateScope();
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var first = await context.Assignments.Include(a => a.Allocation).SingleAsync(a => a.Id == _assignmentId);
+        var classId = first.Allocation!.ClassId;
+        var newStudent = await context.Users.SingleAsync(u => u.Username == "student2");
+        var newParent = await context.Users.SingleAsync(u => u.Username == "parent2");
+        context.AddRange(
+            Enrollment.Create(newStudent.Id, classId).Value,
+            ParentStudent.Create(newParent.Id, newStudent.Id).Value);
+        await context.SaveChangesAsync();
+
+        await LoginAsync("student2");
+        (await HttpClient.GetFromJsonAsync<List<AssignmentResponse>>("api/assignments/my")).Should().BeEmpty();
+
+        // Homework sent from now on reaches the new student and their parent.
+        context.Add(Assignment.Create(
+            first.AllocationId, "Homework 2", "Read", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(2))).Value);
+        await context.SaveChangesAsync();
+        (await GetMyAssignmentAsync()).Title.Should().Be("Homework 2");
+        await LoginAsync("parent2");
+        (await HttpClient.GetFromJsonAsync<List<AssignmentResponse>>($"api/parents/children/{newStudent.Id}/assignments"))
+            .Should().ContainSingle().Which.Title.Should().Be("Homework 2");
+
+        // The student who was already there has both.
+        await LoginAsync("student1");
+        (await HttpClient.GetFromJsonAsync<List<AssignmentResponse>>("api/assignments/my")).Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task GetMy_ShouldKeepAnsweredHomework_WhenTheStudentLeavesAndComesBack()
+    {
+        await ArrangeAsync();
+        await LoginAsync("student1");
+        (await SubmitAsync()).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        using (var scope = ServiceProvider.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var enrollment = await context.Enrollments.SingleAsync(e => e.StudentId == _studentId);
+            context.Remove(enrollment);
+            await context.SaveChangesAsync();
+            context.Add(Enrollment.Create(_studentId, enrollment.ClassId).Value);
+            await context.SaveChangesAsync();
+        }
+
+        (await GetMyAssignmentAsync()).Submission.Should().NotBeNull();
     }
 
     [Fact]
