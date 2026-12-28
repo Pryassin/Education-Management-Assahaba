@@ -107,4 +107,5 @@ public static class RoleNames
     public const string Parent = "Parent";
     public const string TeacherOrAdmin = "Teacher,Admin";
     public const string StudentOrTeacher = "Student,Teacher";
+    public const string StudentTeacherOrParent = "Student,Teacher,Parent";
 }
