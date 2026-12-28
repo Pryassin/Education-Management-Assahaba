@@ -39,6 +39,7 @@ Education Management Assahaba provides a unified ecosystem to manage the complex
 │   ├── QuranSchool.Infrastructure # Persistence & External Services
 │   ├── QuranSchool.UnitTests      # Domain & Application Logic Tests
 │   └── QuranSchool.IntegrationTests # API & Infrastructure Tests
+├── admin/                  # Admin website (React, TypeScript)
 ├── docs/                   # Detailed Documentation & Specifications
 └── .github/                # CI/CD Workflows
 ```

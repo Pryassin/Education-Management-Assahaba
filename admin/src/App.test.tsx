@@ -1,0 +1,128 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, expect, test, vi } from 'vitest';
+import { saveSession, type Dashboard } from './api';
+import { App } from './App';
+
+const dashboard: Dashboard = {
+  students: 2, teachers: 1, parents: 0, admins: 1, classes: 1, subjects: 1, lessons: 0, deletionRequests: 1,
+  studentsWithoutClass: [{ id: 's2', username: 'ilyas.k', fullName: 'Ilyas Kadiri' }],
+  parentsWithoutChildren: [],
+  groupsWithoutTeacher: [{ allocationId: 'g1', classId: 'c1', className: 'Class A', subjectId: 'j1', subjectName: 'Arabic' }],
+};
+const person = { id: 's1', username: 'amine.h', fullName: 'Amine Haddad', role: 'Student', classes: ['Class A'], subjects: [], childrenCount: 0 };
+
+type Answer = { status?: number; body?: unknown };
+let answers: Record<string, Answer | ((body: unknown) => Answer)>;
+let sent: { request: string; body: unknown }[];
+
+beforeEach(() => {
+  sent = [];
+  answers = {
+    'GET /dashboard': { body: dashboard },
+    'GET /lessons': { body: [] },
+    'GET /classes': { body: [{ id: 'c1', name: 'Class A' }] },
+    'GET /users': { body: { items: [person], page: 1, pageSize: 8, totalCount: 1 } },
+    'GET /users/deletion-requests': { body: [{ ...person, userId: 's1', requestedAt: '2026-12-26T10:00:00Z' }] },
+  };
+  vi.stubGlobal('fetch', async (url: string, options: RequestInit) => {
+    const request = `${options.method} ${url.replace('/api', '').split('?')[0]}`;
+    const body = options.body ? JSON.parse(options.body as string) : undefined;
+    sent.push({ request, body });
+    const answer = answers[request];
+    const { status = 200, body: result } = typeof answer === 'function' ? answer(body) : (answer ?? { status: 404, body: {} });
+    return new Response(result === undefined ? null : JSON.stringify(result), { status });
+  });
+});
+
+const logIn = () => saveSession({ token: 'token', username: 'admin', fullName: 'Admin', role: 'Admin' });
+const open = (path: string) =>
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <MemoryRouter initialEntries={[path]}><App /></MemoryRouter>
+    </QueryClientProvider>,
+  );
+const requests = (request: string) => sent.filter((item) => item.request === request);
+
+test('only admins can log in', async () => {
+  const user = userEvent.setup();
+  const session = { token: 't', username: 'karim', fullName: 'Karim', role: 'Teacher' };
+  answers['POST /auth/login'] = () => ({ body: session });
+  open('/');
+  await user.type(screen.getByLabelText('Username'), 'karim');
+  await user.type(screen.getByLabelText('Password'), 'secret1');
+  await user.click(screen.getByRole('button', { name: 'Log in' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('only for administrators');
+
+  session.role = 'Admin';
+  await user.click(screen.getByRole('button', { name: 'Log in' }));
+  await screen.findByRole('heading', { name: 'Home' });
+});
+
+test('home shows what needs attention', async () => {
+  logIn();
+  open('/');
+  await screen.findByText('1 student has no class');
+  screen.getByText('Class A has no Arabic teacher');
+  screen.getByText('4 people');
+  expect(screen.queryByText(/no child linked/)).toBeNull();
+});
+
+test('an old session goes back to the login', async () => {
+  logIn();
+  answers['GET /dashboard'] = { status: 401 };
+  open('/');
+  await screen.findByText('Your session has ended. Log in again.');
+  expect(sessionStorage.length).toBe(0);
+});
+
+test('trying again does not add a person twice', async () => {
+  const user = userEvent.setup();
+  logIn();
+  answers['POST /users/register'] = { body: 'new' };
+  answers['POST /enrollments'] = { status: 500, body: {} };
+  open('/people?add');
+  const dialog = within(await screen.findByRole('dialog'));
+  await user.type(dialog.getByLabelText('Full name'), 'Hana Belkacem');
+  await user.type(dialog.getByLabelText('Username'), 'hana.b');
+  await user.type(dialog.getByLabelText('Password'), 'sample123');
+  await dialog.findByRole('option', { name: 'Class A' });
+  await user.selectOptions(dialog.getByLabelText('Class'), 'Class A');
+  await user.click(dialog.getByRole('button', { name: 'Add person' }));
+  await dialog.findByRole('alert');
+
+  answers['POST /enrollments'] = { body: 'enrollment' };
+  await user.click(dialog.getByRole('button', { name: 'Add person' }));
+  await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(requests('POST /users/register').map((item) => item.body)).toEqual([
+    { username: 'hana.b', password: 'sample123', fullName: 'Hana Belkacem', role: 2 },
+  ]);
+  expect(requests('POST /enrollments').at(-1)?.body).toEqual({ studentId: 'new', classId: 'c1' });
+});
+
+test('an account is only deleted after a confirmation', async () => {
+  const user = userEvent.setup();
+  logIn();
+  answers['POST /users/s1/deletion-request/accept'] = {};
+  open('/requests');
+  await user.click(await screen.findByRole('button', { name: 'Delete the account of Amine Haddad' }));
+  const dialog = within(screen.getByRole('dialog'));
+  await user.click(dialog.getByRole('button', { name: 'Cancel' }));
+  expect(requests('POST /users/s1/deletion-request/accept')).toHaveLength(0);
+
+  await user.click(screen.getByRole('button', { name: 'Delete the account of Amine Haddad' }));
+  await user.click(screen.getByRole('button', { name: 'Delete account' }));
+  await vi.waitFor(() => expect(requests('POST /users/s1/deletion-request/accept')).toHaveLength(1));
+});
+
+test('admins cannot delete their own account', async () => {
+  logIn();
+  answers['GET /users'] = {
+    body: { items: [person, { ...person, id: 'a1', username: 'admin', fullName: 'Admin', role: 'Admin' }], page: 1, pageSize: 8, totalCount: 2 },
+  };
+  open('/people');
+  await screen.findByRole('button', { name: 'Delete Amine Haddad' });
+  expect(screen.queryByRole('button', { name: 'Delete Admin' })).toBeNull();
+});
