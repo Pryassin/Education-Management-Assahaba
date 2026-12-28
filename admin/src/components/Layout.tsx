@@ -4,9 +4,11 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { api, type Session } from '../api';
 import logo from '../assets/logo.svg';
 import { Icon, type IconName } from './Icon';
+import { SettingsBar } from './SettingsBar';
 import { Avatar, IconButton } from './ui';
+import { t, type Text } from '../settings';
 
-const pages: { to: string; label: string; icon: IconName }[] = [
+const pages: { to: string; label: Text; icon: IconName }[] = [
   { to: '/', label: 'Home', icon: 'home' },
   { to: '/people', label: 'People', icon: 'person' },
   { to: '/classes', label: 'Classes', icon: 'people' },
@@ -34,26 +36,27 @@ export function Layout({ session, onLogout }: { session: Session; onLogout: () =
             <span>Assahaba Islamic Center</span>
           </span>
         </Link>
-        <nav aria-label="Main">
+        <nav aria-label={t('Main')}>
           {pages.map((page) => (
             <NavLink key={page.to} to={page.to} end={page.to === '/'}>
               <Icon name={page.icon} size={22} />
-              {page.label}
+              {t(page.label)}
               {page.to === '/requests' && waiting > 0 && (
-                <span className="badge" aria-label={`${waiting} waiting`}>{waiting}</span>
+                <span className="badge" aria-label={t('{count} waiting', { count: waiting })}>{waiting}</span>
               )}
             </NavLink>
           ))}
         </nav>
+        <SettingsBar />
         <div className="account">
           <span className="person">
             <Avatar name={session.fullName} />
             <span className="stack-2">
               <span className="name">{session.fullName}</span>
-              <span className="small">School office</span>
+              <span className="small">{t('School office')}</span>
             </span>
           </span>
-          <IconButton icon="logout" label="Log out" className="icon-button red" onClick={onLogout} />
+          <IconButton icon="logout" label={t('Log out')} className="icon-button red" onClick={onLogout} />
         </div>
       </aside>
       <main>

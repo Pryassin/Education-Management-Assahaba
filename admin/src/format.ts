@@ -1,17 +1,17 @@
-export const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+import { locale, t, type Text } from './settings';
 
-export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+export const dayNames: Text[] = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** For example "A, B and C". */
 export function list(items: string[]): string {
-  return items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+  return items.length < 2 ? items.join('') : t('{items} and {last}', { items: items.slice(0, -1).join(', '), last: items.at(-1)! });
 }
 
 /** For example "Classes A and B", when every name starts with "Class". */
 export function classList(names: string[]): string {
-  if (names.length === 0) return 'No class yet';
+  if (names.length === 0) return t('No class yet');
   if (names.length > 1 && names.every((name) => /^class \S/i.test(name))) {
-    return `Classes ${list(names.map((name) => name.slice(6)))}`;
+    return t('Classes {names}', { names: list(names.map((name) => name.slice(6))) });
   }
   return list(names);
 }
@@ -30,7 +30,13 @@ export const minutes = (value: string) => Number(value.slice(0, 2)) * 60 + Numbe
 export function date(value: string | Date): string {
   const day = new Date(value);
   const isThisYear = day.getFullYear() === new Date().getFullYear();
-  return day.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: isThisYear ? undefined : 'numeric' });
+  return day.toLocaleDateString(locale(), { month: 'long', day: 'numeric', year: isThisYear ? undefined : 'numeric' });
+}
+
+/** For example "Sunday, December 27". */
+export function longDate(day: Date): string {
+  const text = day.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' });
+  return text[0].toUpperCase() + text.slice(1);
 }
 
 /** The same subject has the same colour on every page. */

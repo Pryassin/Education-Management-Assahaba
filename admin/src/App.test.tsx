@@ -126,3 +126,32 @@ test('admins cannot delete their own account', async () => {
   await screen.findByRole('button', { name: 'Delete Amine Haddad' });
   expect(screen.queryByRole('button', { name: 'Delete Admin' })).toBeNull();
 });
+
+test('the language and the dark mode change at once and are kept', async () => {
+  const user = userEvent.setup();
+  logIn();
+  open('/');
+  await screen.findByText('1 student has no class');
+  await user.click(screen.getByRole('button', { name: 'Français' }));
+  screen.getByRole('heading', { name: 'Accueil' });
+  screen.getByText('1 élève n’a pas de classe');
+  screen.getByRole('link', { name: 'Emploi du temps' });
+  expect(document.title).toBe('Accueil | Administration de l’école');
+  expect(document.documentElement.lang).toBe('fr');
+
+  await user.click(screen.getByRole('button', { name: 'Mode sombre' }));
+  screen.getByRole('button', { name: 'Mode clair' });
+  expect(document.documentElement.dataset.theme).toBe('dark');
+  expect({ ...localStorage }).toEqual({ 'assahaba-admin-language': 'fr', 'assahaba-admin-theme': 'dark' });
+});
+
+test('errors of the backend are translated', async () => {
+  const user = userEvent.setup();
+  answers['POST /auth/login'] = { status: 401, body: { detail: 'Invalid username or password.' } };
+  open('/');
+  await user.click(screen.getByRole('button', { name: 'Français' }));
+  await user.type(screen.getByLabelText('Nom d’utilisateur'), 'karim');
+  await user.type(screen.getByLabelText('Mot de passe'), 'secret1');
+  await user.click(screen.getByRole('button', { name: 'Se connecter' }));
+  expect((await screen.findByRole('alert')).textContent).toBe('Nom d’utilisateur ou mot de passe incorrect.');
+});

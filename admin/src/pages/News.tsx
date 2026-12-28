@@ -5,6 +5,7 @@ import { api, type News as NewsItem } from '../api';
 import { Icon } from '../components/Icon';
 import { ConfirmDialog, FileImage, IconButton, Loaded, PageHeader } from '../components/ui';
 import { date } from '../format';
+import { t } from '../settings';
 
 export function News() {
   const news = useQuery({ queryKey: ['news'], queryFn: api.news });
@@ -12,13 +13,13 @@ export function News() {
   const [deleted, setDeleted] = useState<NewsItem>();
   return (
     <>
-      <PageHeader title="News" text="Students, teachers and parents see these on their Home">
-        <Link to="/news/new" className="button"><Icon name="add" size={18} />Post news</Link>
+      <PageHeader title={t('News')} text={t('Students, teachers and parents see these on their Home')}>
+        <Link to="/news/new" className="button"><Icon name="add" size={18} />{t('Post news')}</Link>
       </PageHeader>
       <Loaded queries={[news]}>
         {() => (
           <>
-            {news.data!.length === 0 && <p className="subtitle">There is no news yet.</p>}
+            {news.data!.length === 0 && <p className="subtitle">{t('There is no news yet.')}</p>}
             <div className="news-grid">
               {news.data!.map((item) => (
                 <article key={item.id} className="news-card">
@@ -28,8 +29,8 @@ export function News() {
                     <h2>{item.title}</h2>
                     <p>{item.content}</p>
                     <div className="icon-buttons start">
-                      <IconButton icon="edit" green label={`Edit ${item.title}`} onClick={() => navigate(`/news/${item.id}`)} />
-                      <IconButton icon="trash" label={`Delete ${item.title}`} onClick={() => setDeleted(item)} />
+                      <IconButton icon="edit" green label={t('Edit {name}', { name: item.title })} onClick={() => navigate(`/news/${item.id}`)} />
+                      <IconButton icon="trash" label={t('Delete {name}', { name: item.title })} onClick={() => setDeleted(item)} />
                     </div>
                   </div>
                 </article>
@@ -40,10 +41,10 @@ export function News() {
       </Loaded>
       {deleted && (
         <ConfirmDialog
-          title="Delete this news?"
-          text={`“${deleted.title}” will disappear from the app. You cannot undo this.`}
-          keep="Keep news"
-          action="Delete news"
+          title={t('Delete this news?')}
+          text={t('“{title}” will disappear from the app. You cannot undo this.', { title: deleted.title })}
+          keep={t('Keep news')}
+          action={t('Delete news')}
           onConfirm={() => api.deleteNews(deleted.id)}
           onClose={() => setDeleted(undefined)}
         />

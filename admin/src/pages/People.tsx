@@ -7,9 +7,9 @@ import {
   Chips, ConfirmDialog, FormDialog, IconButton, Loaded, PageHeader, PersonCell, SelectField, Tag, TextField, useChange,
   useDelayed,
 } from '../components/ui';
-import { count } from '../format';
+import { plural, t, type Text } from '../settings';
 
-const filters: { value: Role | 'All'; label: string }[] = [
+const filters: { value: Role | 'All'; label: Text }[] = [
   { value: 'All', label: 'All' },
   { value: 'Student', label: 'Students' },
   { value: 'Teacher', label: 'Teachers' },
@@ -40,15 +40,15 @@ export function People({ session }: { session: Session }) {
 
   return (
     <>
-      <PageHeader title="People" text="Everyone who can log in to the app">
+      <PageHeader title={t('People')} text={t('Everyone who can log in to the app')}>
         <button className="button" onClick={() => setParams(role === 'All' ? { add: '' } : { role, add: '' })}>
-          <Icon name="add" size={18} />Add person
+          <Icon name="add" size={18} />{t('Add person')}
         </button>
       </PageHeader>
       <div className="toolbar">
         <Chips
-          label="Role"
-          options={filters}
+          label={t('Role')}
+          options={filters.map(({ value, label }) => ({ value, label: t(label) }))}
           value={role}
           onChange={(value) => setParams(value === 'All' ? {} : { role: value })}
         />
@@ -56,8 +56,8 @@ export function People({ session }: { session: Session }) {
           <Icon name="search" />
           <input
             type="search"
-            aria-label="Search by name or username"
-            placeholder="Search by name or username"
+            aria-label={t('Search by name or username')}
+            placeholder={t('Search by name or username')}
             value={text}
             onChange={(event) => setText(event.target.value)}
           />
@@ -67,19 +67,19 @@ export function People({ session }: { session: Session }) {
         {() => {
           const { items, totalCount, pageSize } = people.data!;
           if (totalCount === 0) {
-            return <p className="subtitle" role="status">{search ? `Nobody found for “${search}”.` : 'Nobody here yet.'}</p>;
+            return <p className="subtitle" role="status">{search ? t('Nobody found for “{search}”.', { search }) : t('Nobody here yet.')}</p>;
           }
           return (
             <>
               <div className="table">
-                <table aria-label="People">
+                <table aria-label={t('People')}>
                   <thead>
                     <tr>
-                      <th style={{ width: '30%' }}>Name</th>
-                      <th style={{ width: '18%' }}>Username</th>
-                      <th style={{ width: '16%' }}>Role</th>
-                      <th style={{ width: '20%' }}>Class or subject</th>
-                      <th style={{ width: '16%' }} className="end">Actions</th>
+                      <th style={{ width: '30%' }}>{t('Name')}</th>
+                      <th style={{ width: '18%' }}>{t('Username')}</th>
+                      <th style={{ width: '16%' }}>{t('Role')}</th>
+                      <th style={{ width: '20%' }}>{t('Class or subject')}</th>
+                      <th style={{ width: '16%' }} className="end">{t('Actions')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -87,14 +87,14 @@ export function People({ session }: { session: Session }) {
                       <tr key={person.id}>
                         <th scope="row"><PersonCell person={person} to={`/people/${person.id}`} /></th>
                         <td className="muted">{person.username}</td>
-                        <td><Tag color={roleColors[person.role]}>{person.role}</Tag></td>
+                        <td><Tag color={roleColors[person.role]}>{t(person.role)}</Tag></td>
                         <td><Belonging person={person} /></td>
                         <td className="end">
                           <span className="icon-buttons">
-                            <IconButton icon="edit" green label={`Edit ${person.fullName}`} onClick={() => navigate(`/people/${person.id}`)} />
+                            <IconButton icon="edit" green label={t('Edit {name}', { name: person.fullName })} onClick={() => navigate(`/people/${person.id}`)} />
                             {/* An admin who deletes their own account could lock the school out. */}
                             {person.username !== session.username && (
-                              <IconButton icon="trash" label={`Delete ${person.fullName}`} onClick={() => setDeleted(person)} />
+                              <IconButton icon="trash" label={t('Delete {name}', { name: person.fullName })} onClick={() => setDeleted(person)} />
                             )}
                           </span>
                         </td>
@@ -106,12 +106,15 @@ export function People({ session }: { session: Session }) {
               <div className="toolbar">
                 <span className="text" role="status">
                   {items.length === 0
-                    ? 'Nobody on this page'
-                    : `${(page - 1) * pageSize + 1} to ${(page - 1) * pageSize + items.length} of ${count(totalCount, 'person', 'people')}`}
+                    ? t('Nobody on this page')
+                    : plural(totalCount, '{from} to {to} of {count} person', '{from} to {to} of {count} people', {
+                      from: (page - 1) * pageSize + 1,
+                      to: (page - 1) * pageSize + items.length,
+                    })}
                 </span>
                 <div className="chips">
-                  <button className="button grey" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-                  <button className="button grey" disabled={page * pageSize >= totalCount} onClick={() => setPage(page + 1)}>Next</button>
+                  <button className="button grey" disabled={page === 1} onClick={() => setPage(page - 1)}>{t('Previous')}</button>
+                  <button className="button grey" disabled={page * pageSize >= totalCount} onClick={() => setPage(page + 1)}>{t('Next')}</button>
                 </div>
               </div>
             </>
@@ -125,12 +128,12 @@ export function People({ session }: { session: Session }) {
 }
 
 function Belonging({ person }: { person: PersonRow }) {
-  if (person.role === 'Student') return person.classes.join(', ') || <span className="warning">No class</span>;
-  if (person.role === 'Teacher') return person.subjects.join(', ') || <span className="warning">No subject</span>;
+  if (person.role === 'Student') return person.classes.join(', ') || <span className="warning">{t('No class')}</span>;
+  if (person.role === 'Teacher') return person.subjects.join(', ') || <span className="warning">{t('No subject')}</span>;
   if (person.role === 'Parent') {
     return person.childrenCount > 0
-      ? count(person.childrenCount, 'child', 'children')
-      : <span className="warning">No child linked</span>;
+      ? plural(person.childrenCount, '{count} child', '{count} children')
+      : <span className="warning">{t('No child linked')}</span>;
   }
   return <span className="muted">–</span>;
 }
@@ -142,10 +145,10 @@ export function DeletePerson({ person, onClose, onDeleted }: {
 }) {
   return (
     <ConfirmDialog
-      title={`Delete ${person.fullName}?`}
-      text="They will no longer be able to log in. You cannot undo this."
-      keep="Keep account"
-      action="Delete account"
+      title={t('Delete {name}?', { name: person.fullName })}
+      text={t('They will no longer be able to log in. You cannot undo this.')}
+      keep={t('Keep account')}
+      action={t('Delete account')}
       onConfirm={() => api.deletePerson(person.id)}
       onClose={onClose}
       onDone={onDeleted}
@@ -153,7 +156,7 @@ export function DeletePerson({ person, onClose, onDeleted }: {
   );
 }
 
-const roles: { value: Role; text: string }[] = [
+const roles: { value: Role; text: Text }[] = [
   { value: 'Student', text: 'Homework and grades' },
   { value: 'Teacher', text: 'Classes and grading' },
   { value: 'Parent', text: 'Follows a child' },
@@ -186,43 +189,43 @@ function AddPerson({ onClose }: { onClose: () => void }) {
 
   return (
     <FormDialog
-      title="Add person"
-      text="They log in with this username and password."
+      title={t('Add person')}
+      text={t('They log in with this username and password.')}
       width={600}
-      action="Add person"
+      action={t('Add person')}
       isBusy={add.isPending}
       error={add.error}
       onSubmit={() => add.mutate()}
       onClose={onClose}
     >
       <fieldset>
-        <legend>Role</legend>
+        <legend>{t('Role')}</legend>
         <div className="row">
           {roles.map((option) => (
             <label key={option.value} className="role">
               <input type="radio" name="role" checked={role === option.value} onChange={() => setRole(option.value)} />
               <span>
-                <strong>{option.value}</strong>
-                <span className="small">{option.text}</span>
+                <strong>{t(option.value)}</strong>
+                <span className="small">{t(option.text)}</span>
               </span>
             </label>
           ))}
         </div>
       </fieldset>
-      <TextField label="Full name" icon="person" required maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} />
+      <TextField label={t('Full name')} icon="person" required maxLength={100} value={fullName} onChange={(e) => setFullName(e.target.value)} />
       <div className="fields">
         <TextField
-          label="Username" required maxLength={50} autoComplete="off" autoCapitalize="none"
+          label={t('Username')} required maxLength={50} autoComplete="off" autoCapitalize="none"
           value={username} onChange={(e) => setUsername(e.target.value)}
         />
         <TextField
-          label="Password" icon="lock" type="password" hint="At least 6 characters" required minLength={6}
+          label={t('Password')} icon="lock" type="password" hint={t('At least 6 characters')} required minLength={6}
           autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}
         />
       </div>
       {role === 'Student' && (
-        <SelectField label="Class" hint="You can change it later." value={classId} onChange={(e) => setClassId(e.target.value)}>
-          <option value="">No class yet</option>
+        <SelectField label={t('Class')} hint={t('You can change it later.')} value={classId} onChange={(e) => setClassId(e.target.value)}>
+          <option value="">{t('No class yet')}</option>
           {classes.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </SelectField>
       )}

@@ -18,6 +18,8 @@ const paths = {
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
   lock: '<path d="M6.5 10V7.8C6.5 4.5 8.3 2.5 12 2.5s5.5 2 5.5 5.3V10"/><rect x="2.75" y="10" width="18.5" height="11.5" rx="4.5"/><circle cx="12" cy="15.75" r="2"/>',
   eye: '<path d="M2.5 12C4.5 7.8 8 5.5 12 5.5s7.5 2.3 9.5 6.5c-2 4.2-5.5 6.5-9.5 6.5S4.5 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
+  moon: '<path d="M20.5 14.2A8.8 8.8 0 0 1 9.8 3.5a8.8 8.8 0 1 0 10.7 10.7Z"/>',
+  sun: '<circle cx="12" cy="12" r="4.25"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>',
   image: '<rect x="2.5" y="3" width="19" height="18" rx="5"/><circle cx="8.5" cy="9" r="2"/><path d="m3 18 5-4 3 2 5-5 5.5 5"/>',
 };
 export type IconName = keyof typeof paths;

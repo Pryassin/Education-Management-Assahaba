@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
 import type { Lesson } from './api';
-import { classList, count, initials, list } from './format';
+import { classList, initials, list } from './format';
+import { french } from './french';
 import { placeLessons } from './pages/Schedule';
+import { plural, setLanguage, t } from './settings';
 
 test('texts', () => {
-  expect(count(1, 'person', 'people')).toBe('1 person');
-  expect(count(0, 'class', 'classes')).toBe('0 classes');
   expect(list(['A', 'B', 'C'])).toBe('A, B and C');
   expect(classList(['Class A', 'Class B'])).toBe('Classes A and B');
   expect(classList(['Class A', 'Beginners'])).toBe('Class A and Beginners');
@@ -26,4 +26,21 @@ test('lessons at the same time are next to each other', () => {
     ['second', 1, 2],
     ['after', 0, 1],
   ]);
+});
+
+test('French texts', () => {
+  setLanguage('fr');
+  expect(plural(0, '{count} class', '{count} classes')).toBe('0 classe');
+  expect(plural(2, '{count} class', '{count} classes')).toBe('2 classes');
+  expect(classList(['Class A', 'Class B'])).toBe('Classes A et B');
+  expect(t('Delete {name}?', { name: 'Amine' })).toBe('Supprimer Amine\u00a0?');
+});
+
+test('a French text has the same values as the English one', () => {
+  const values = (text: string) => (text.match(/\{\w+\}|\*/g) ?? []).sort();
+  for (const [english, translated] of Object.entries(french)) {
+    // French says "its student" without the number 1.
+    if (english.startsWith('Its {count} student ')) continue;
+    expect(values(translated), english).toEqual(values(english));
+  }
 });

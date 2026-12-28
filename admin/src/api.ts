@@ -1,3 +1,5 @@
+import { serverError, t } from './settings';
+
 export type Role = 'Admin' | 'Teacher' | 'Student' | 'Parent';
 
 /** The numbers the backend uses for the roles when it registers a person. */
@@ -163,7 +165,7 @@ async function send(method: string, path: string, body?: unknown, attempt = 0): 
       body: isFile ? body : body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError('The school server cannot be reached. Check your connection and try again.', 0);
+    throw new ApiError(t('The school server cannot be reached. Check your connection and try again.'), 0);
   }
   if (response.ok) return response;
 
@@ -177,17 +179,17 @@ async function send(method: string, path: string, body?: unknown, attempt = 0): 
 }
 
 async function readError(response: Response): Promise<string> {
-  if (response.status === 429) return 'Too many requests. Wait a few seconds and try again.';
-  if (response.status === 403) return 'Your account is not allowed to do this.';
+  if (response.status === 429) return t('Too many requests. Wait a few seconds and try again.');
+  if (response.status === 403) return t('Your account is not allowed to do this.');
   try {
     const problem = await response.json();
-    const details = (problem.errors as { description?: string }[] | null)?.map((e) => e.description).filter(Boolean);
-    if (Array.isArray(details) && details.length > 0) return details.join(' ');
-    if (response.status < 500 && problem.detail) return problem.detail;
+    const details = (problem.errors as { description?: string }[] | null)?.flatMap((e) => e.description ?? []);
+    if (Array.isArray(details) && details.length > 0) return details.map(serverError).join(' ');
+    if (response.status < 500 && problem.detail) return serverError(problem.detail);
   } catch {
     // Not a problem description: the general message is used.
   }
-  return 'Something went wrong on the school server. Try again.';
+  return t('Something went wrong on the school server. Try again.');
 }
 
 async function json<T>(method: string, path: string, body?: unknown): Promise<T> {

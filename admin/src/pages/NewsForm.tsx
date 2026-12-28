@@ -5,8 +5,8 @@ import { api, type News } from '../api';
 import logo from '../assets/logo.svg';
 import { Icon } from '../components/Icon';
 import { ErrorText, FileImage, Loaded, PageHeader, submit, TextArea, TextField, useChange } from '../components/ui';
+import { t } from '../settings';
 
-const back = { to: '/news', label: 'News' };
 const maxPhotoSize = 10 * 1024 * 1024;
 
 export function NewsForm() {
@@ -17,8 +17,8 @@ export function NewsForm() {
   if (item) return <Editor key={item.id} item={item} />;
   return (
     <>
-      <PageHeader title={news.data ? 'News not found' : 'Edit news'} back={back} />
-      <Loaded queries={[news]}>{() => <p className="subtitle">It may have been deleted.</p>}</Loaded>
+      <PageHeader title={news.data ? t('News not found') : t('Edit news')} back={{ to: '/news', label: t('News') }} />
+      <Loaded queries={[news]}>{() => <p className="subtitle">{t('It may have been deleted.')}</p>}</Loaded>
     </>
   );
 }
@@ -33,8 +33,8 @@ function Editor({ item }: { item?: News }) {
 
   const upload = useMutation({
     mutationFn: async (file: File) => {
-      if (!['image/jpeg', 'image/png'].includes(file.type)) throw new Error('Choose a JPG or PNG photo.');
-      if (file.size > maxPhotoSize) throw new Error('The photo is larger than 10 MB. Choose a smaller one.');
+      if (!['image/jpeg', 'image/png'].includes(file.type)) throw new Error(t('Choose a JPG or PNG photo.'));
+      if (file.size > maxPhotoSize) throw new Error(t('The photo is larger than 10 MB. Choose a smaller one.'));
       return api.uploadFile(file);
     },
     onSuccess: setImageId,
@@ -50,17 +50,17 @@ function Editor({ item }: { item?: News }) {
 
   return (
     <form className="form-page" onSubmit={submit(() => save.mutate())}>
-      <PageHeader title={item ? 'Edit news' : 'Post news'} text="Everyone in the school will see it" back={back}>
-        <Link to="/news" className="button grey">Cancel</Link>
-        <button className="button" disabled={save.isPending || upload.isPending}>{item ? 'Save changes' : 'Post'}</button>
+      <PageHeader title={item ? t('Edit news') : t('Post news')} text={t('Everyone in the school will see it')} back={{ to: '/news', label: t('News') }}>
+        <Link to="/news" className="button grey">{t('Cancel')}</Link>
+        <button className="button" disabled={save.isPending || upload.isPending}>{item ? t('Save changes') : t('Post')}</button>
       </PageHeader>
       <ErrorText error={save.error} />
       <div className="news-form">
         <div className="news-fields">
-          <TextField label="Title" required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
-          <TextArea label="Text" required maxLength={20000} rows={9} value={content} onChange={(e) => setContent(e.target.value)} />
+          <TextField label={t('Title')} required maxLength={200} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <TextArea label={t('Text')} required maxLength={20000} rows={9} value={content} onChange={(e) => setContent(e.target.value)} />
           <div className="field">
-            <span className="label">Photo</span>
+            <span className="label">{t('Photo')}</span>
             <button
               type="button"
               className={`drop${isDragging ? ' dragging' : ''}`}
@@ -76,15 +76,15 @@ function Editor({ item }: { item?: News }) {
               }}
             >
               <Icon name="image" size={28} />
-              {upload.isPending ? <span>Uploading…</span> : (
+              {upload.isPending ? <span>{t('Uploading…')}</span> : (
                 <span>
-                  {imageId ? 'Drop another photo here, or ' : 'Drop a photo here, or '}
-                  <span className="green-text">choose a file</span>
+                  {imageId ? t('Drop another photo here, or') : t('Drop a photo here, or')}{' '}
+                  <span className="green-text">{t('choose a file')}</span>
                 </span>
               )}
             </button>
             <input
-              ref={fileInput} type="file" accept="image/jpeg,image/png" hidden aria-label="Photo"
+              ref={fileInput} type="file" accept="image/jpeg,image/png" hidden aria-label={t('Photo')}
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (file) upload.mutate(file);
@@ -94,19 +94,19 @@ function Editor({ item }: { item?: News }) {
             />
             <ErrorText error={upload.error} />
             {imageId && (
-              <div><button type="button" className="button grey" onClick={() => setImageId(null)}>Remove photo</button></div>
+              <div><button type="button" className="button grey" onClick={() => setImageId(null)}>{t('Remove photo')}</button></div>
             )}
           </div>
         </div>
         <div className="preview">
-          <span className="label">How it looks in the app</span>
+          <span className="label">{t('How it looks in the app')}</span>
           <div className="phone">
             <div className="phone-brand"><img src={logo} alt="" /><span>THE COMPANIONS SCHOOL</span></div>
             {imageId && <FileImage id={imageId} alt="" className="phone-photo" />}
-            <strong>{title || 'Title'}</strong>
+            <strong>{title || t('Title')}</strong>
             {paragraphs.length > 0
               ? paragraphs.map((text, index) => <p key={index} className="text">{text}</p>)
-              : <p className="text">Your text</p>}
+              : <p className="text">{t('Your text')}</p>}
           </div>
         </div>
       </div>

@@ -7,7 +7,8 @@ import peopleImage from '../assets/tile_people.png';
 import scheduleImage from '../assets/tile_schedule.png';
 import { Icon } from '../components/Icon';
 import { Loaded, PageHeader, SectionTitle } from '../components/ui';
-import { count, dayNames, list, timeRange } from '../format';
+import { dayNames, list, longDate, timeRange } from '../format';
+import { plural, t } from '../settings';
 
 export function Home() {
   const dashboard = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard });
@@ -17,11 +18,11 @@ export function Home() {
   return (
     <>
       <PageHeader
-        title="Home"
-        text={today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}
+        title={t('Home')}
+        text={longDate(today)}
       >
-        <Link to="/news/new" className="button outline"><Icon name="news" size={18} />Post news</Link>
-        <Link to="/people?add" className="button"><Icon name="add" size={18} />Add person</Link>
+        <Link to="/news/new" className="button outline"><Icon name="news" size={18} />{t('Post news')}</Link>
+        <Link to="/people?add" className="button"><Icon name="add" size={18} />{t('Add person')}</Link>
       </PageHeader>
       <Loaded queries={[dashboard, lessons]}>
         {() => {
@@ -40,53 +41,63 @@ export function Home() {
                 <img src={banner} alt="" />
                 <div>
                   <h2>
-                    {requests === 0 ? 'No ' : `${requests} `}
-                    <span className="green-text">account {requests === 1 ? 'request' : 'requests'}</span> to answer
+                    {/* The words between the stars are green. */}
+                    {(requests === 0
+                      ? t('No *account requests* to answer')
+                      : plural(requests, '{count} *account request* to answer', '{count} *account requests* to answer')
+                    ).split('*').map((part, index) => (index === 1 ? <span key={index} className="green-text">{part}</span> : part))}
                   </h2>
                   <p className="subtitle">
                     {requests === 0
-                      ? 'When someone asks to delete their account, you answer it here.'
-                      : `${requests === 1 ? 'One person' : `${requests} people`} asked to delete their account.`}
+                      ? t('When someone asks to delete their account, you answer it here.')
+                      : plural(requests, 'One person asked to delete their account.', '{count} people asked to delete their account.')}
                   </p>
-                  {requests > 0 && <Link to="/requests" className="button">Check now</Link>}
+                  {requests > 0 && <Link to="/requests" className="button">{t('Check now')}</Link>}
                 </div>
               </section>
 
               <div className="tiles">
                 <Link to="/people" className="tile blue">
                   <img src={peopleImage} alt="" />
-                  <strong>{count(people, 'person', 'people')}</strong>
+                  <strong>{plural(people, '{count} person', '{count} people')}</strong>
                   <span>
                     {[
-                      count(school.students, 'student'),
-                      count(school.teachers, 'teacher'),
-                      count(school.parents, 'parent'),
-                      count(school.admins, 'admin'),
+                      plural(school.students, '{count} student', '{count} students'),
+                      plural(school.teachers, '{count} teacher', '{count} teachers'),
+                      plural(school.parents, '{count} parent', '{count} parents'),
+                      plural(school.admins, '{count} admin', '{count} admins'),
                     ].join(', ')}
                   </span>
                 </Link>
                 <Link to="/classes" className="tile purple">
                   <img src={classesImage} alt="" />
-                  <strong>{count(school.classes, 'class', 'classes')}</strong>
-                  <span>{count(school.subjects, 'subject')} taught by {count(school.teachers, 'teacher')}</span>
+                  <strong>{plural(school.classes, '{count} class', '{count} classes')}</strong>
+                  <span>
+                    {t('{subjects} taught by {teachers}', {
+                      subjects: plural(school.subjects, '{count} subject', '{count} subjects'),
+                      teachers: plural(school.teachers, '{count} teacher', '{count} teachers'),
+                    })}
+                  </span>
                 </Link>
                 <Link to="/schedule" className="tile green">
                   <img src={scheduleImage} alt="" />
-                  <strong>{count(school.lessons, 'lesson')} a week</strong>
+                  <strong>{plural(school.lessons, '{count} lesson a week', '{count} lessons a week')}</strong>
                   <span>
                     {days.length === 0
-                      ? 'Add the first lesson'
-                      : days.length === 1 ? dayNames[days[0]] : `${dayNames[days[0]]} to ${dayNames[days.at(-1)!]}`}
+                      ? t('Add the first lesson')
+                      : days.length === 1
+                        ? t(dayNames[days[0]])
+                        : t('{first} to {last}', { first: t(dayNames[days[0]]), last: t(dayNames[days.at(-1)!]) })}
                   </span>
                 </Link>
               </div>
 
               <div className="columns">
                 <section className="card tinted">
-                  <SectionTitle title="Today's lessons">
-                    <Link to="/schedule" className="link">See the week</Link>
+                  <SectionTitle title={t("Today's lessons")}>
+                    <Link to="/schedule" className="link">{t('See the week')}</Link>
                   </SectionTitle>
-                  {todaysLessons.length === 0 && <p className="text">There are no lessons today.</p>}
+                  {todaysLessons.length === 0 && <p className="text">{t('There are no lessons today.')}</p>}
                   <div>
                     {todaysLessons.map((lesson) => (
                       <div key={lesson.id} className="lesson-row">
@@ -101,32 +112,36 @@ export function Home() {
                 </section>
 
                 <section className="card">
-                  <SectionTitle title="Needs your attention" />
-                  {isAllSet && <p className="text">Everything is set up.</p>}
+                  <SectionTitle title={t('Needs your attention')} />
+                  {isAllSet && <p className="text">{t('Everything is set up.')}</p>}
                   <div>
                     {studentsWithoutClass.length > 0 && (
                       <Attention
-                        title={`${count(names.length, 'student has', 'students have')} no class`}
-                        text={names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : list(names)}
+                        title={plural(names.length, '{count} student has no class', '{count} students have no class')}
+                        text={names.length > 3
+                          ? t('{names} and {count} more', { names: names.slice(0, 2).join(', '), count: names.length - 2 })
+                          : list(names)}
                         to="/classes"
-                        action="Add to a class"
+                        action={t('Add to a class')}
                       />
                     )}
                     {groupsWithoutTeacher.map((group) => (
                       <Attention
                         key={group.allocationId}
-                        title={`${group.className} has no ${group.subjectName} teacher`}
-                        text={`Its students have no ${group.subjectName} lessons`}
+                        title={t('{class} has no {subject} teacher', { class: group.className, subject: group.subjectName })}
+                        text={t('Its students have no {subject} lessons', { subject: group.subjectName })}
                         to={`/classes/${group.classId}`}
-                        action="Choose a teacher"
+                        action={t('Choose a teacher')}
                       />
                     ))}
                     {parentsWithoutChildren.length > 0 && (
                       <Attention
-                        title={`${count(parentsWithoutChildren.length, 'parent has', 'parents have')} no child linked`}
-                        text="They see an empty app until you link one"
+                        title={plural(
+                          parentsWithoutChildren.length, '{count} parent has no child linked', '{count} parents have no child linked',
+                        )}
+                        text={t('They see an empty app until you link one')}
                         to={parentsWithoutChildren.length === 1 ? `/people/${parentsWithoutChildren[0].id}` : '/people?role=Parent'}
-                        action="Link children"
+                        action={t('Link children')}
                       />
                     )}
                   </div>

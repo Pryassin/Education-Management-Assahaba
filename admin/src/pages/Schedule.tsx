@@ -4,7 +4,8 @@ import { useSearchParams } from 'react-router';
 import { api, type Lesson } from '../api';
 import { Icon } from '../components/Icon';
 import { Chips, ErrorText, FormDialog, Loaded, PageHeader, SelectField, TextField, useChange } from '../components/ui';
-import { count, dayNames, minutes, subjectColor, time, timeRange } from '../format';
+import { dayNames, minutes, subjectColor, time, timeRange } from '../format';
+import { plural, t } from '../settings';
 
 const hourHeight = 58;
 
@@ -38,14 +39,14 @@ export function Schedule() {
 
   return (
     <>
-      <PageHeader title="Schedule" text="The same lessons repeat every week">
+      <PageHeader title={t('Schedule')} text={t('The same lessons repeat every week')}>
         <button className="button" disabled={!schoolClass} onClick={() => setIsAdding(true)}>
-          <Icon name="add" size={18} />Add lesson
+          <Icon name="add" size={18} />{t('Add lesson')}
         </button>
       </PageHeader>
       <Loaded queries={[classes, allLessons]}>
         {() => {
-          if (!schoolClass) return <p className="subtitle">Add a class first, then you can plan its lessons.</p>;
+          if (!schoolClass) return <p className="subtitle">{t('Add a class first, then you can plan its lessons.')}</p>;
           const lessons = allLessons.data!.filter((lesson) => lesson.classId === schoolClass.id);
           // The school week, and the weekend only when it has lessons.
           const days = [0, 1, 2, 3, 4, 5, 6].filter((day) => day < 5 || lessons.some((lesson) => lesson.day === day));
@@ -55,7 +56,7 @@ export function Schedule() {
           return (
             <>
               <Chips
-                label="Class"
+                label={t('Class')}
                 options={classes.data!.map((item) => ({ value: item.id, label: item.name }))}
                 value={schoolClass.id}
                 onChange={(id) => setParams({ class: id }, { replace: true })}
@@ -69,8 +70,8 @@ export function Schedule() {
                     ))}
                   </div>
                   {days.map((day) => (
-                    <section key={day} className="day" aria-label={dayNames[day]}>
-                      <div className={`day-name${day === new Date().getDay() ? ' today' : ''}`}>{dayNames[day]}</div>
+                    <section key={day} className="day" aria-label={t(dayNames[day])}>
+                      <div className={`day-name${day === new Date().getDay() ? ' today' : ''}`}>{t(dayNames[day])}</div>
                       <div className="day-lessons" style={{ height: hours.length * hourHeight }}>
                         {placeLessons(lessons.filter((lesson) => lesson.day === day)).map(({ lesson, lane, lanes }) => {
                           const start = minutes(lesson.startTime);
@@ -102,8 +103,13 @@ export function Schedule() {
               </div>
               <p className="text">
                 {lessons.length === 0
-                  ? `${schoolClass.name} has no lessons yet.`
-                  : `${schoolClass.name} has ${count(lessons.length, 'lesson')} a week. Select a lesson to change or delete it.`}
+                  ? t('{class} has no lessons yet.', { class: schoolClass.name })
+                  : plural(
+                    lessons.length,
+                    '{class} has {count} lesson a week. Select it to change or delete it.',
+                    '{class} has {count} lessons a week. Select a lesson to change or delete it.',
+                    { class: schoolClass.name },
+                  )}
               </p>
             </>
           );
@@ -126,7 +132,7 @@ function LessonForm({ lesson, classId: firstClassId, onClose }: { lesson?: Lesso
   const groups = allGroups.data?.filter((group) => group.classId === classId) ?? [];
 
   const save = useChange(async () => {
-    if (end <= start) throw new Error('A lesson must end after it starts.');
+    if (end <= start) throw new Error(t('A lesson must end after it starts.'));
     const input = { allocationId, day, startTime: `${start}:00`, endTime: `${end}:00` };
     await (lesson ? api.updateLesson(lesson.id, input) : api.addLesson(input));
   }, onClose);
@@ -135,9 +141,9 @@ function LessonForm({ lesson, classId: firstClassId, onClose }: { lesson?: Lesso
 
   return (
     <FormDialog
-      title={lesson ? 'Change lesson' : 'Add lesson'}
-      text="Students and teachers see it in their schedule."
-      action={lesson ? 'Save changes' : 'Add lesson'}
+      title={lesson ? t('Change lesson') : t('Add lesson')}
+      text={t('Students and teachers see it in their schedule.')}
+      action={lesson ? t('Save changes') : t('Add lesson')}
       isBusy={save.isPending || remove.isPending}
       error={save.error}
       onSubmit={() => save.mutate()}
@@ -150,31 +156,31 @@ function LessonForm({ lesson, classId: firstClassId, onClose }: { lesson?: Lesso
           onClick={() => (isSure ? remove.mutate() : setIsSure(true))}
         >
           <Icon name="trash" size={18} />
-          {isSure ? 'Yes, delete it' : 'Delete lesson'}
+          {isSure ? t('Yes, delete it') : t('Delete lesson')}
         </button>
       )}
     >
       <div className="fields">
         <SelectField
-          label="Class" value={classId} disabled={lesson !== undefined}
+          label={t('Class')} value={classId} disabled={lesson !== undefined}
           onChange={(e) => { setClassId(e.target.value); setAllocationId(''); }}
         >
           {classes.data?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </SelectField>
         <SelectField
-          label="Subject and teacher" required value={allocationId} onChange={(e) => setAllocationId(e.target.value)}
-          hint={allGroups.data && groups.length === 0 ? 'This class has no subject yet. Add one on the page of the class.' : undefined}
+          label={t('Subject and teacher')} required value={allocationId} onChange={(e) => setAllocationId(e.target.value)}
+          hint={allGroups.data && groups.length === 0 ? t('This class has no subject yet. Add one on the page of the class.') : undefined}
         >
-          <option value="">Choose a subject</option>
+          <option value="">{t('Choose a subject')}</option>
           {groups.map((group) => <option key={group.id} value={group.id}>{group.subjectName}, {group.teacherName}</option>)}
         </SelectField>
       </div>
-      <SelectField label="Day" value={day} onChange={(e) => setDay(Number(e.target.value))}>
-        {dayNames.map((name, index) => <option key={name} value={index}>{name}</option>)}
+      <SelectField label={t('Day')} value={day} onChange={(e) => setDay(Number(e.target.value))}>
+        {dayNames.map((name, index) => <option key={name} value={index}>{t(name)}</option>)}
       </SelectField>
       <div className="fields">
-        <TextField label="Starts" type="time" required value={start} onChange={(e) => { setStart(e.target.value); save.reset(); }} />
-        <TextField label="Ends" type="time" required value={end} onChange={(e) => { setEnd(e.target.value); save.reset(); }} />
+        <TextField label={t('Starts')} type="time" required value={start} onChange={(e) => { setStart(e.target.value); save.reset(); }} />
+        <TextField label={t('Ends')} type="time" required value={end} onChange={(e) => { setEnd(e.target.value); save.reset(); }} />
       </div>
       <ErrorText error={remove.error ?? allGroups.error} />
     </FormDialog>

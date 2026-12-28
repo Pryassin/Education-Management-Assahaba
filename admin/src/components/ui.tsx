@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { api } from '../api';
 import { initials, subjectColor } from '../format';
 import { Icon, type IconName } from './Icon';
+import { t } from '../settings';
 
 /** Sends a change, then loads everything on the page again. */
 export function useChange<T = void, R = unknown>(change: (input: T) => Promise<R>, onDone?: (result: R) => void) {
@@ -21,15 +22,20 @@ export function useChange<T = void, R = unknown>(change: (input: T) => Promise<R
   });
 }
 
+export function usePageTitle(title: string) {
+  const full = `${title} | ${t('School administration')}`;
+  useEffect(() => {
+    document.title = full;
+  }, [full]);
+}
+
 export function PageHeader(props: {
   title: string;
   text?: ReactNode;
   back?: { to: string; label: string };
   children?: ReactNode;
 }) {
-  useEffect(() => {
-    document.title = `${props.title} | School administration`;
-  }, [props.title]);
+  usePageTitle(props.title);
   return (
     <header className="page-header">
       <div className="stack-6">
@@ -65,13 +71,13 @@ export function Loaded({ queries, children }: { queries: UseQueryResult<unknown>
         <p>{failed.error?.message}</p>
         <div>
           <button className="button outline" onClick={() => queries.forEach((q) => q.isError && void q.refetch())}>
-            Try again
+            {t('Try again')}
           </button>
         </div>
       </div>
     );
   }
-  if (queries.some((query) => query.data === undefined)) return <p className="subtitle" role="status">Loading…</p>;
+  if (queries.some((query) => query.data === undefined)) return <p className="subtitle" role="status">{t('Loading…')}</p>;
   return children();
 }
 
@@ -184,7 +190,7 @@ export function TextField({ label, hint, icon, type, ...props }: FieldProps & Co
         <button
           type="button"
           className="end"
-          aria-label={isVisible ? 'Hide password' : 'Show password'}
+          aria-label={isVisible ? t('Hide password') : t('Show password')}
           aria-pressed={isVisible}
           onClick={() => setIsVisible(!isVisible)}
         >
@@ -250,7 +256,7 @@ export function Dialog({ title, text, width = 560, onClose, children }: {
           <h2 id={id}>{title}</h2>
           {text && <p className="text">{text}</p>}
         </div>
-        <IconButton icon="close" label="Close" onClick={onClose} />
+        <IconButton icon="close" label={t('Close')} onClick={onClose} />
       </div>
       {children}
     </dialog>
@@ -276,7 +282,7 @@ export function FormDialog({ action, isBusy, error, onSubmit, canSubmit = true, 
         <ErrorText error={error} />
         <div className="actions">
           {extra}
-          <button type="button" className="button grey" onClick={dialog.onClose}>Cancel</button>
+          <button type="button" className="button grey" onClick={dialog.onClose}>{t('Cancel')}</button>
           <button className="button" disabled={isBusy || !canSubmit}>{action}</button>
         </div>
       </form>
@@ -290,7 +296,7 @@ export const submit = (action: () => void) => (event: FormEvent) => {
 };
 
 /** Asks before something is deleted or removed. */
-export function ConfirmDialog({ title, text, keep = 'Cancel', action, onConfirm, onClose, onDone }: {
+export function ConfirmDialog({ title, text, keep = t('Cancel'), action, onConfirm, onClose, onDone }: {
   title: string;
   text: string;
   keep?: string;

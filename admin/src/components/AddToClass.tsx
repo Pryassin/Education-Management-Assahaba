@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api } from '../api';
 import { FormDialog, SelectField, useChange } from './ui';
+import { t } from '../settings';
 
 export function AddToClass({ student, joined = [], onClose }: {
   student: { id: string; fullName: string };
@@ -15,20 +16,20 @@ export function AddToClass({ student, joined = [], onClose }: {
   const others = classes.data?.filter((item) => !joined.includes(item.id)) ?? [];
   return (
     <FormDialog
-      title="Add to a class"
-      text={`${student.fullName} will see its lessons and homework.`}
+      title={t('Add to a class')}
+      text={t('{name} will see its lessons and homework.', { name: student.fullName })}
       width={480}
-      action="Add to class"
+      action={t('Add to class')}
       isBusy={add.isPending}
       error={add.error ?? classes.error}
       onSubmit={() => add.mutate()}
       onClose={onClose}
     >
       <SelectField
-        label="Class" required value={classId} onChange={(e) => setClassId(e.target.value)}
-        hint={classes.data && others.length === 0 ? 'There is no other class. Add one on the Classes page.' : undefined}
+        label={t('Class')} required value={classId} onChange={(e) => setClassId(e.target.value)}
+        hint={classes.data && others.length === 0 ? t('There is no other class. Add one on the Classes page.') : undefined}
       >
-        <option value="">Choose a class</option>
+        <option value="">{t('Choose a class')}</option>
         {others.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </SelectField>
     </FormDialog>

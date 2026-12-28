@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { api, type Person, type Role } from '../api';
 import { TextField, useDelayed } from './ui';
+import { t } from '../settings';
 
 /** Searches for people and lets the admin select one, or several with `isMultiple`. */
 export function PersonPicker({ label, role, exclude, selected, onChange, isMultiple, showAll }: {
@@ -34,7 +35,7 @@ export function PersonPicker({ label, role, exclude, selected, onChange, isMulti
         label={label}
         icon="search"
         type="search"
-        placeholder="Search by name or username"
+        placeholder={t('Search by name or username')}
         autoComplete="off"
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -72,11 +73,11 @@ export function PersonPicker({ label, role, exclude, selected, onChange, isMulti
       )}
       {isSearching && data && found.length === 0 && (
         <p className="small" role="status">
-          {search ? `Nobody new found for “${search}”.` : 'There is nobody to add.'}
+          {search ? t('Nobody new found for “{search}”.', { search }) : t('There is nobody to add.')}
         </p>
       )}
       {isSearching && data && data.totalCount > data.items.length && (
-        <p className="small">Only the first {data.items.length} are shown. Search to find the others.</p>
+        <p className="small">{t('Only the first {count} are shown. Search to find the others.', { count: data.items.length })}</p>
       )}
     </div>
   );

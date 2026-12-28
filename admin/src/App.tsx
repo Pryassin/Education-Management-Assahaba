@@ -15,8 +15,10 @@ import { Requests } from './pages/Requests';
 import { Schedule } from './pages/Schedule';
 import { Subjects } from './pages/Subjects';
 import { PageHeader } from './components/ui';
+import { t, useSettings } from './settings';
 
 export function App() {
+  useSettings();
   const queries = useQueryClient();
   const [session, setSession] = useState(readSession);
   const [hasExpired, setHasExpired] = useState(false);
@@ -48,7 +50,7 @@ export function App() {
         <Route path="requests" element={<Requests />} />
         <Route
           path="*"
-          element={<PageHeader title="Page not found" text="This page does not exist." back={{ to: '/', label: 'Home' }} />}
+          element={<PageHeader title={t('Page not found')} text={t('This page does not exist.')} back={{ to: '/', label: t('Home') }} />}
         />
       </Route>
     </Routes>
