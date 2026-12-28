@@ -13,8 +13,8 @@ mkdir -p /backups/uploads
 cp -Ru /uploads/. /backups/uploads/
 
 mkdir -p /backups/uploads-removed
-# An empty folder means that something is wrong, not that every file was deleted.
-if [ -n "$(ls -A /uploads)" ]; then
+# An empty folder means that something is wrong, unless the database has no files either.
+if [ -n "$(ls -A /uploads)" ] || [ "$(psql -tAc 'SELECT count(*) FROM "StoredFiles"')" = 0 ]; then
   for copy in /backups/uploads/*; do
     [ -f "$copy" ] || continue
     if [ ! -e "/uploads/${copy##*/}" ]; then

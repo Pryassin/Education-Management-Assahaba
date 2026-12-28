@@ -47,6 +47,8 @@ namespace QuranSchool.Infrastructure.Migrations
                         AND right(a."Name", length(u."FullName") + 3) = ' · ' || u."FullName"
                         AND NOT EXISTS (SELECT 1 FROM "Users" o
                             WHERE o."Role" = 'Student' AND o."FullName" = u."FullName" AND o."Id" <> u."Id");
+                -- Nobody can say whose name is in the others, so it could never be erased later. The line itself stays.
+                UPDATE "Activity" SET "Name" = '' WHERE "Kind" = 'ParentLink' AND "StudentId" IS NULL;
                 """);
         }
 

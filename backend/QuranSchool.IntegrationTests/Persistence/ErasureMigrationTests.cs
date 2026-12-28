@@ -46,7 +46,8 @@ public class ErasureMigrationTests : IAsyncLifetime
         // Not a year ago: nobody is erased on the day of the update.
         users[sara].DeletedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
         users[amine1].DeletedAt.Should().BeNull();
-        // Two students are called Amine, so nobody can say which one it was.
-        (await context.Activity.OrderBy(e => e.Id).Select(e => e.StudentId).ToListAsync()).Should().Equal(sara, sara, null, null);
+        // Two students are called Amine, so nobody can say which one it was, and the name goes.
+        (await context.Activity.OrderBy(e => e.Id).ToListAsync()).Select(e => (e.StudentId, e.Name)).Should().Equal(
+            (sara, "Sara B"), (sara, "Karim B · Sara B"), (null, ""), (null, "Karim B"));
     }
 }
