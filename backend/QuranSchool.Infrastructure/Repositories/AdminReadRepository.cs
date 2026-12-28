@@ -1,10 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using QuranSchool.Application.Abstractions.Persistence;
+using QuranSchool.Application.Features.Activity.Get;
 using QuranSchool.Application.Features.Dashboard.Get;
 using QuranSchool.Application.Features.Enrollments.GetAll;
 using QuranSchool.Application.Features.Lessons.GetAll;
 using QuranSchool.Application.Features.Users.GetAll;
 using QuranSchool.Application.Features.Users.GetById;
+using QuranSchool.Domain.Abstractions;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Domain.Enums;
 using QuranSchool.Infrastructure.Persistence;
@@ -18,6 +20,22 @@ public class AdminReadRepository : IAdminReadRepository
     public AdminReadRepository(ApplicationDbContext dbContext)
     {
         _dbContext = dbContext;
+    }
+
+    public async Task<PagedList<ActivityResponse>> GetActivityAsync(int page, int pageSize, CancellationToken cancellationToken = default)
+    {
+        var totalCount = await _dbContext.Activity.CountAsync(cancellationToken);
+        var entries = await _dbContext.Activity.AsNoTracking()
+            .OrderByDescending(e => e.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+        var items = entries
+            .Select(e => new ActivityResponse(
+                e.Id, e.At, e.AdminName, e.Action.ToString(), e.Kind, e.ItemId, e.Name,
+                e.Fields.Split(',', StringSplitOptions.RemoveEmptyEntries)))
+            .ToList();
+        return new PagedList<ActivityResponse>(items, page, pageSize, totalCount);
     }
 
     public async Task<List<UserListItemResponse>> GetUserListItemsAsync(IReadOnlyCollection<User> users, CancellationToken cancellationToken = default)

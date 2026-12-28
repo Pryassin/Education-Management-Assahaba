@@ -87,6 +87,11 @@ public static class ApiRoutes
         public const string BaseRoute = $"{Base}/dashboard";
     }
 
+    public static class Activity
+    {
+        public const string BaseRoute = $"{Base}/activity";
+    }
+
     public static class News
     {
         public const string BaseRoute = $"{Base}/news";

@@ -33,6 +33,10 @@ export function date(value: string | Date): string {
   return day.toLocaleDateString(locale(), { month: 'long', day: 'numeric', year: isThisYear ? undefined : 'numeric' });
 }
 
+/** For example "December 27, 2:05 PM". */
+export const dateTime = (value: string) =>
+  `${date(value)}, ${new Date(value).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })}`;
+
 /** For example "Sunday, December 27". */
 export function longDate(day: Date): string {
   const text = day.toLocaleDateString(locale(), { weekday: 'long', month: 'long', day: 'numeric' });

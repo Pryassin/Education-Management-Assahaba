@@ -100,10 +100,20 @@ public class UserRepository : IUserRepository
     public async Task<bool> RemoveParentStudentLinkAsync(Guid parentId, Guid studentId, CancellationToken cancellationToken = default)
     {
         // Really deleted: the two IDs are the key, so a kept row would block a new link.
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        var link = await _dbContext.ParentStudents.AsNoTracking()
+            .FirstOrDefaultAsync(ps => ps.ParentId == parentId && ps.StudentId == studentId, cancellationToken);
         var removed = await _dbContext.ParentStudents
             .Where(ps => ps.ParentId == parentId && ps.StudentId == studentId)
             .ExecuteDeleteAsync(cancellationToken);
-        return removed > 0;
+        if (link is null || removed == 0)
+        {
+            return false;
+        }
+
+        await _dbContext.RecordDeletedAsync(link, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
     }
 
     public async Task<bool> IsParentLinkedAsync(Guid parentId, Guid studentId, CancellationToken cancellationToken = default)

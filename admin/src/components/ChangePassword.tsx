@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
-import { api } from '../api';
+import { api, minPassword } from '../api';
 import { t } from '../settings';
 import { Dialog, FormDialog, TextField } from './ui';
 
@@ -34,7 +34,8 @@ export function ChangePassword({ onClose }: { onClose: () => void }) {
         value={current} onChange={(event) => setCurrent(event.target.value)}
       />
       <TextField
-        label={t('New password')} icon="lock" type="password" hint={t('At least 6 characters')} required minLength={6}
+        label={t('New password')} icon="lock" type="password" hint={t('At least {count} characters', { count: minPassword('Admin') })}
+        required minLength={minPassword('Admin')}
         autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)}
       />
     </FormDialog>

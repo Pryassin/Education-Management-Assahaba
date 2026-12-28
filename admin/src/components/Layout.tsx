@@ -17,6 +17,7 @@ const pages: { to: string; label: Text; icon: IconName }[] = [
   { to: '/schedule', label: 'Schedule', icon: 'calendar' },
   { to: '/news', label: 'News', icon: 'news' },
   { to: '/requests', label: 'Requests', icon: 'request' },
+  { to: '/activity', label: 'Activity', icon: 'clock' },
 ];
 
 export function Layout({ session, onLogout }: { session: Session; onLogout: () => void }) {

@@ -47,7 +47,7 @@ export const french = {
   'Log out': 'Se déconnecter',
   'Show password': 'Afficher le mot de passe',
   'Hide password': 'Masquer le mot de passe',
-  'At least 6 characters': 'Au moins 6 caractères',
+  'At least {count} characters': 'Au moins {count} caractères',
   'Search by name or username': 'Rechercher un nom',
   'You cannot undo this.': 'Cette action est définitive.',
   'It may have been deleted.': 'Cet élément a peut-être été supprimé.',
@@ -323,6 +323,29 @@ export const french = {
   'Deleting an account cannot be undone. If you keep it, the person can continue to log in as before.':
     'La suppression d’un compte est définitive. Si vous le gardez, la personne peut continuer à se connecter comme avant.',
 
+  // Activity
+  'Activity': 'Historique',
+  'What the admins changed in the last year. Nobody can edit this list.':
+    'Ce que les admins ont changé depuis un an. Personne ne peut modifier cette liste.',
+  'There is no activity yet.': 'Il n’y a encore rien dans l’historique.',
+  '{count} change': '{count} modification',
+  '{count} changes': '{count} modifications',
+  'Date': 'Date',
+  'Action': 'Action',
+  'Item': 'Élément',
+  'Added': 'Ajout',
+  'Changed': 'Modification',
+  'Deleted': 'Suppression',
+  'Lesson': 'Cours',
+  'Subject in a class': 'Matière dans une classe',
+  'Student in a class': 'Élève dans une classe',
+  'Parent and child': 'Parent et enfant',
+  'Homework': 'Devoir',
+  'Answer': 'Réponse',
+  'Attendance': 'Présences',
+  'Account request': 'Demande de compte',
+  'Due date': 'Date limite',
+
   // Problems
   'The school server cannot be reached. Check your connection and try again.':
     'Le serveur de l’école est injoignable. Vérifiez votre connexion et réessayez.',
@@ -344,6 +367,10 @@ export const frenchServerErrors: Record<string, string> = {
   'Username cannot be empty.': 'Le nom d’utilisateur ne peut pas être vide.',
   'The current password is wrong.': 'Le mot de passe actuel est incorrect.',
   'Password cannot be empty.': 'Le mot de passe ne peut pas être vide.',
+  'The password needs at least 8 characters.': 'Le mot de passe doit avoir au moins 8 caractères.',
+  'The password of an admin needs at least 12 characters.': 'Le mot de passe d’un admin doit avoir au moins 12 caractères.',
+  'This password is too easy to guess. Choose another one, without the username.':
+    'Ce mot de passe est trop facile à deviner. Choisissez-en un autre, sans le nom d’utilisateur.',
   'Full name cannot be empty.': 'Le nom complet ne peut pas être vide.',
   'Student is already linked to this parent.': 'Cet élève est déjà associé à ce parent.',
   'Student is not linked to this parent.': 'Cet élève n’est pas associé à ce parent.',

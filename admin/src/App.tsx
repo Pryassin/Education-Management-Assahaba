@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Route, Routes } from 'react-router';
 import { readSession, saveSession, setOnExpired, type Session } from './api';
 import { Layout } from './components/Layout';
+import { Activity } from './pages/Activity';
 import { ClassDetails } from './pages/ClassDetails';
 import { Classes } from './pages/Classes';
 import { Home } from './pages/Home';
@@ -48,6 +49,7 @@ export function App() {
         <Route path="news/new" element={<NewsForm key="new" />} />
         <Route path="news/:id" element={<NewsForm key="edit" />} />
         <Route path="requests" element={<Requests />} />
+        <Route path="activity" element={<Activity />} />
         <Route
           path="*"
           element={<PageHeader title={t('Page not found')} text={t('This page does not exist.')} back={{ to: '/', label: t('Home') }} />}

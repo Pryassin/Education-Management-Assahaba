@@ -25,7 +25,14 @@ public sealed class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand
             return Result.Failure(DomainErrors.User.NotFound);
         }
 
-        var result = user.Update(request.FullName, !string.IsNullOrWhiteSpace(request.Password) ? _passwordHasher.Hash(request.Password) : null);
+        // An empty password keeps the current one.
+        var newPassword = string.IsNullOrWhiteSpace(request.Password) ? null : request.Password;
+        if (newPassword is not null && PasswordPolicy.Check(newPassword, user.Username, user.Role) is { } passwordError)
+        {
+            return Result.Failure(passwordError);
+        }
+
+        var result = user.Update(request.FullName, newPassword is null ? null : _passwordHasher.Hash(newPassword));
 
         if (result.IsFailure)
         {

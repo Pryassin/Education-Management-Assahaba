@@ -53,19 +53,19 @@ public class ProfileTests : FunctionalTest
     [Fact]
     public async Task User_ShouldChangeTheirPassword_WithTheCurrentOne()
     {
-        (await ChangePasswordAsync("admin123", "changed1")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        (await ChangePasswordAsync("admin123", "blue river 72")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         await LoginAsync();
 
-        var wrong = await ChangePasswordAsync("wrong", "changed1");
+        var wrong = await ChangePasswordAsync("wrong", "blue river 72");
         wrong.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await wrong.Content.ReadAsStringAsync()).Should().Contain("The current password is wrong.");
         (await ChangePasswordAsync("admin123", "short")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
         await LoginAsync();
 
-        (await ChangePasswordAsync("admin123", "changed1")).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await ChangePasswordAsync("admin123", "blue river 72")).StatusCode.Should().Be(HttpStatusCode.OK);
         (await HttpClient.PostAsJsonAsync("api/auth/login", new LoginCommand("admin", "admin123")))
             .StatusCode.Should().Be(HttpStatusCode.Unauthorized);
-        await LoginAsync("changed1");
+        await LoginAsync("blue river 72");
     }
 
     private Task<HttpResponseMessage> ChangePasswordAsync(string current, string changed) =>

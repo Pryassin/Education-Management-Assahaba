@@ -77,6 +77,27 @@ with a new session, like the login, and also takes `staySignedIn`.
 
 ---
 
+### Rules for new passwords
+
+They count when an account is made, when an admin sets a password and when people change their own. Older passwords
+keep working. The answer is `400` with one of these types:
+
+- `User.ShortPassword`: fewer than 8 characters
+- `User.ShortAdminPassword`: fewer than 12 characters, for an admin
+- `User.EasyPassword`: a very common password, one repeated character, or one with the username in it
+
+---
+
+### Activity
+
+**GET** `/activity?page=1&pageSize=20` (at most 100)
+
+What the admins added, changed and deleted, the newest first. Each entry has `at`, `adminName`, `action`
+(`Added | Changed | Deleted`), `kind` (for example `Person`), `itemId`, `name` and `fields` (the names of the changed
+fields, never their values). Entries are saved together with the change, cannot be edited, and are removed after a year.
+
+---
+
 ### Get Users
 
 **GET** `/users?role=&searchTerm=&page=1&pageSize=10`
@@ -123,7 +144,7 @@ set up: `studentsWithoutClass`, `parentsWithoutChildren` and `groupsWithoutTeach
 }
 ```
 
-A new password needs at least 6 characters. Without one, the user keeps the current password.
+Without a password, the user keeps the current one. See the rules for passwords below.
 A contact detail that is missing or `null` keeps its value, and an empty text removes it.
 
 ---

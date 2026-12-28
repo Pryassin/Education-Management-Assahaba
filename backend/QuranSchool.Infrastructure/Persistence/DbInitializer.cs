@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using QuranSchool.Application.Abstractions.Authentication;
+using QuranSchool.Application.Features.Users;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Domain.Enums;
 
@@ -9,7 +10,6 @@ public static class DbInitializer
 {
     /// <summary>For development only: anyone can read it in the code.</summary>
     public const string DevelopmentPassword = "admin123";
-    public const int MinAdminPasswordLength = 12;
     private const string AdminUsername = "admin";
 
     /// <summary>
@@ -41,10 +41,10 @@ public static class DbInitializer
             return;
         }
 
-        if (adminPassword is null || adminPassword.Length < MinAdminPasswordLength)
+        if (adminPassword is null || adminPassword.Length < PasswordPolicy.MinAdminLength)
         {
             throw new InvalidOperationException(
-                $"Set ADMIN_PASSWORD to a new password of at least {MinAdminPasswordLength} characters for the admin account.");
+                $"Set ADMIN_PASSWORD to a new password of at least {PasswordPolicy.MinAdminLength} characters for the admin account.");
         }
 
         if (admins.Count == 0)

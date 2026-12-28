@@ -3,6 +3,7 @@ using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Application.Features.Auth;
 using QuranSchool.Application.Features.Auth.Login;
+using QuranSchool.Application.Features.Users;
 using QuranSchool.Domain.Abstractions;
 using QuranSchool.Domain.Errors;
 
@@ -51,6 +52,11 @@ public sealed class ChangePasswordCommandHandler : IRequestHandler<ChangePasswor
         }
 
         _attempts.Succeed(user.Username, address);
+        if (PasswordPolicy.Check(request.NewPassword, user.Username, user.Role) is { } passwordError)
+        {
+            return Result<LoginResponse>.Failure(passwordError);
+        }
+
         var result = user.Update(user.FullName, _passwordHasher.Hash(request.NewPassword));
         if (result.IsFailure)
         {

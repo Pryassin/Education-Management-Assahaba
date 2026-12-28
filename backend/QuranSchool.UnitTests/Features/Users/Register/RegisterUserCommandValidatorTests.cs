@@ -33,7 +33,7 @@ public class RegisterUserCommandValidatorTests
     [Fact]
     public void Should_HaveError_When_PasswordIsTooShort()
     {
-        var command = new RegisterUserCommand("username", "12345", "Full Name", UserRole.Student);
+        var command = new RegisterUserCommand("username", "", "Full Name", UserRole.Student);
         var result = _validator.TestValidate(command);
         result.ShouldHaveValidationErrorFor(x => x.Password);
     }

@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { api, type PersonRow, type Role, type Session } from '../api';
+import { api, minPassword, type PersonRow, type Role, type Session } from '../api';
 import { Icon } from '../components/Icon';
 import {
   Chips, ConfirmDialog, FormDialog, IconButton, Loaded, PageHeader, PersonCell, SelectField, Tag, TextField, useChange,
@@ -219,7 +219,7 @@ function AddPerson({ onClose }: { onClose: () => void }) {
           value={username} onChange={(e) => setUsername(e.target.value)}
         />
         <TextField
-          label={t('Password')} icon="lock" type="password" hint={t('At least 6 characters')} required minLength={6}
+          label={t('Password')} icon="lock" type="password" hint={t('At least {count} characters', { count: minPassword(role) })} required minLength={minPassword(role)}
           autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}
         />
       </div>

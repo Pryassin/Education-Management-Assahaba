@@ -189,7 +189,7 @@ test('admins change their own password with the current one', async () => {
   await user.click(screen.getByRole('button', { name: 'Change password' }));
   const dialog = within(screen.getByRole('dialog'));
   await user.type(dialog.getByLabelText('Current password'), 'wrong');
-  await user.type(dialog.getByLabelText('New password'), 'changed1');
+  await user.type(dialog.getByLabelText('New password'), 'blue river 72');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   expect((await dialog.findByRole('alert')).textContent).toBe('The current password is wrong.');
 
@@ -198,7 +198,40 @@ test('admins change their own password with the current one', async () => {
   await user.type(dialog.getByLabelText('Current password'), 'admin123');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await screen.findByText('Your password was changed.');
-  expect(requests('PUT /profile/password').at(-1)?.body).toEqual({ currentPassword: 'admin123', newPassword: 'changed1' });
+  expect(requests('PUT /profile/password').at(-1)?.body).toEqual({ currentPassword: 'admin123', newPassword: 'blue river 72' });
+});
+
+test('admins need a longer password than the others', async () => {
+  const user = userEvent.setup();
+  logIn();
+  open('/people?add');
+  const dialog = within(await screen.findByRole('dialog'));
+  const password = dialog.getByLabelText<HTMLInputElement>('Password');
+  dialog.getByText('At least 8 characters');
+  expect(password.minLength).toBe(8);
+  await user.click(dialog.getByRole('radio', { name: /^Admin/ }));
+  dialog.getByText('At least 12 characters');
+  expect(password.minLength).toBe(12);
+});
+
+test('the activity shows who changed what, and page by page', async () => {
+  const user = userEvent.setup();
+  logIn();
+  const entry = { id: 21, at: '2026-12-26T10:00:00Z', adminName: 'Admin One', action: 'Changed', kind: 'Person', itemId: 's1', name: 'Amine Haddad', fields: ['Password', 'PhoneNumber'] };
+  answers['GET /activity'] = { body: { items: [entry], page: 1, pageSize: 20, totalCount: 21 } };
+  open('/activity');
+  const row = within(await screen.findByRole('row', { name: /Amine Haddad/ }));
+  row.getByText('Admin One');
+  row.getByText('Changed');
+  row.getByText('Person · Password and Phone');
+  screen.getByText('21 changes');
+
+  answers['GET /activity'] = {
+    body: { items: [{ ...entry, id: 1, action: 'Deleted', kind: 'ParentLink', name: 'Nadia · Amine', fields: [] }], page: 2, pageSize: 20, totalCount: 21 },
+  };
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+  await screen.findByText('Parent and child');
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(true);
 });
 
 test('a new password continues with the new session', async () => {

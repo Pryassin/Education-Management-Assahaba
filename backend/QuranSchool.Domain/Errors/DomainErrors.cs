@@ -20,6 +20,9 @@ public static class DomainErrors
         public static readonly Error WrongPassword = Error.Validation("User.WrongPassword", "The current password is wrong.");
         public static readonly Error EmptyUsername = Error.Validation("User.EmptyUsername", "Username cannot be empty.");
         public static readonly Error EmptyPassword = Error.Validation("User.EmptyPassword", "Password cannot be empty.");
+        public static readonly Error ShortPassword = Error.Validation("User.ShortPassword", "The password needs at least 8 characters.");
+        public static readonly Error ShortAdminPassword = Error.Validation("User.ShortAdminPassword", "The password of an admin needs at least 12 characters.");
+        public static readonly Error EasyPassword = Error.Validation("User.EasyPassword", "This password is too easy to guess. Choose another one, without the username.");
         public static readonly Error EmptyFullName = Error.Validation("User.EmptyFullName", "Full name cannot be empty.");
         public static readonly Error EmptyParentId = Error.Validation("User.EmptyParentId", "Parent ID cannot be empty.");
         public static readonly Error EmptyStudentIdForLink = Error.Validation("User.EmptyStudentIdForLink", "Student ID for linking cannot be empty.");

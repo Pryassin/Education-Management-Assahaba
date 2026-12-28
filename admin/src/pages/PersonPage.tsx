@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState, type ChangeEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api, type Contact, type Person, type PersonDetails, type Session } from '../api';
+import { api, minPassword, type Contact, type Person, type PersonDetails, type Session } from '../api';
 import { AddToClass } from '../components/AddToClass';
 import { Icon } from '../components/Icon';
 import { PersonPicker } from '../components/PersonPicker';
@@ -92,8 +92,8 @@ function AccountForm({ person, isOwn }: { person: PersonDetails; isOwn: boolean 
       </div>
       {/* Admins change their own password in the menu, with the current one. */}
       {!isOwn && <TextField
-        label={t('New password')} type="password" placeholder={t('Leave empty to keep it')} hint={t('At least 6 characters')}
-        minLength={6} autoComplete="new-password" value={password} onChange={(e) => edit(() => setPassword(e.target.value))}
+        label={t('New password')} type="password" placeholder={t('Leave empty to keep it')} hint={t('At least {count} characters', { count: minPassword(person.role) })}
+        minLength={minPassword(person.role)} autoComplete="new-password" value={password} onChange={(e) => edit(() => setPassword(e.target.value))}
       />}
       <ErrorText error={save.error} />
       {save.isSuccess && <p className="success" role="status">{t('Changes saved.')}</p>}

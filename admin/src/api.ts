@@ -2,6 +2,9 @@ import { serverError, t } from './settings';
 
 export type Role = 'Admin' | 'Teacher' | 'Student' | 'Parent';
 
+/** The shortest new password of each role. The backend checks it too: see PasswordPolicy.cs. */
+export const minPassword = (role: Role) => (role === 'Admin' ? 12 : 8);
+
 /** The numbers the backend uses for the roles when it registers a person. */
 const roleNumbers: Record<Role, number> = { Admin: 0, Teacher: 1, Student: 2, Parent: 3 };
 
@@ -99,6 +102,17 @@ export interface DeletionRequest {
   username: string;
   fullName: string;
   requestedAt: string;
+}
+export interface ActivityEntry {
+  id: number;
+  at: string;
+  adminName: string;
+  action: 'Added' | 'Changed' | 'Deleted';
+  kind: string;
+  itemId: string;
+  name: string;
+  /** The names of the changed fields, without their values. */
+  fields: string[];
 }
 export interface Dashboard {
   students: number;
@@ -216,6 +230,7 @@ const remove = (path: string) => json<void>('DELETE', path);
 export const api = {
   login: (username: string, password: string) => post<Session>('/auth/login', { username, password }),
   dashboard: () => get<Dashboard>('/dashboard'),
+  activity: (page: number) => get<Page<ActivityEntry>>(`/activity?page=${page}&pageSize=20`),
 
   people: (options: { role?: Role; search?: string; page?: number; pageSize?: number }) => {
     const query = new URLSearchParams({
