@@ -117,6 +117,31 @@ test('an account is only deleted after a confirmation', async () => {
   await vi.waitFor(() => expect(requests('POST /users/s1/deletion-request/accept')).toHaveLength(1));
 });
 
+test('admins change contact details, and only what they changed is sent', async () => {
+  const user = userEvent.setup();
+  logIn();
+  answers['GET /users/s1'] = {
+    body: {
+      ...person, email: 'amine@example.com', phoneNumber: null, address: '1 Main St', photoId: null,
+      classes: [], groups: [], parents: [], children: [],
+    },
+  };
+  answers['PUT /users/s1'] = {};
+  open('/people/s1');
+  const form = within(await screen.findByRole('form', { name: 'Contact details' }));
+  await user.type(form.getByLabelText('Phone'), '+1 555');
+  await user.clear(form.getByLabelText('Address'));
+  await user.click(form.getByRole('button', { name: 'Save changes' }));
+  await form.findByText('Changes saved.');
+  expect(requests('PUT /users/s1').at(-1)?.body).toEqual({ fullName: 'Amine Haddad', phoneNumber: '+1 555', address: '' });
+
+  // The second time, only the new change.
+  await user.clear(form.getByLabelText('Email'));
+  await user.click(form.getByRole('button', { name: 'Save changes' }));
+  await form.findByText('Changes saved.');
+  expect(requests('PUT /users/s1').at(-1)?.body).toEqual({ fullName: 'Amine Haddad', email: '' });
+});
+
 test('admins cannot delete their own account', async () => {
   logIn();
   answers['GET /users'] = {

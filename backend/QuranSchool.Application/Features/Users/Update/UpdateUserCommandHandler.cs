@@ -32,6 +32,11 @@ public sealed class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand
             return result;
         }
 
+        user.UpdateContactDetails(
+            request.Email ?? user.Email,
+            request.PhoneNumber ?? user.PhoneNumber,
+            request.Address ?? user.Address);
+
         await _userRepository.UpdateAsync(user, cancellationToken);
 
         return Result.Success();

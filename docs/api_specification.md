@@ -116,11 +116,15 @@ set up: `studentsWithoutClass`, `parentsWithoutChildren` and `groupsWithoutTeach
 ```json
 {
   "fullName": "string",
-  "password": "string (optional)"
+  "password": "string (optional)",
+  "email": "string (optional, max 254)",
+  "phoneNumber": "string (optional, max 30)",
+  "address": "string (optional, max 200)"
 }
 ```
 
 A new password needs at least 6 characters. Without one, the user keeps the current password.
+A contact detail that is missing or `null` keeps its value, and an empty text removes it.
 
 ---
 

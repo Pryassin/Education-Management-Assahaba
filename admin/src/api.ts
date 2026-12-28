@@ -22,6 +22,11 @@ export interface PersonRow extends Person {
   subjects: string[];
   childrenCount: number;
 }
+export interface Contact {
+  email: string;
+  phoneNumber: string;
+  address: string;
+}
 export interface PersonDetails extends Person {
   role: Role;
   email: string | null;
@@ -230,6 +235,8 @@ export const api = {
   /** An empty password keeps the current one. */
   updatePerson: (id: string, fullName: string, password: string) =>
     put(`/users/${id}`, { fullName, password: password || null }),
+  /** A detail that is missing keeps its value, and an empty one is removed. */
+  updateContact: (id: string, fullName: string, contact: Partial<Contact>) => put(`/users/${id}`, { fullName, ...contact }),
   deletePerson: (id: string) => remove(`/users/${id}`),
   linkChild: (parentId: string, studentId: string) => post(`/users/${parentId}/students`, studentId),
   unlinkChild: (parentId: string, studentId: string) => remove(`/users/${parentId}/students/${studentId}`),

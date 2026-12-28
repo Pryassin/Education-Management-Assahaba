@@ -80,7 +80,7 @@ public class UsersController : ApiController
     }
 
     /// <summary>
-    /// Updates a user's details.
+    /// Updates a user's name, password and contact details. A contact detail that is missing keeps its value.
     /// </summary>
     /// <param name="userId">The ID of the user to update.</param>
     /// <param name="request">The update details.</param>
@@ -91,7 +91,8 @@ public class UsersController : ApiController
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(Guid userId, [FromBody] UpdateUserRequest request, CancellationToken cancellationToken)
     {
-        var command = new UpdateUserCommand(userId, request.FullName, request.Password);
+        var command = new UpdateUserCommand(
+            userId, request.FullName, request.Password, request.Email, request.PhoneNumber, request.Address);
         var result = await _sender.Send(command, cancellationToken);
         return HandleResult(result);
     }
@@ -185,4 +186,9 @@ public class UsersController : ApiController
     }
 }
 
-public record UpdateUserRequest(string FullName, string? Password);
+public record UpdateUserRequest(
+    string FullName,
+    string? Password,
+    string? Email = null,
+    string? PhoneNumber = null,
+    string? Address = null);

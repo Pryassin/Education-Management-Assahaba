@@ -298,8 +298,6 @@ dialog h2 { font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
 .account-photo { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .account-photo strong { font-size: 20px; color: var(--ink); overflow-wrap: anywhere; }
 .details-main { flex: 2 1 440px; display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.contact { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; overflow-wrap: anywhere; }
-.contact > :first-child { flex: 0 0 90px; }
 .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 20px; }
 .class-card { gap: 14px; color: var(--ink); text-decoration: none; }
 .class-card:hover { border-color: var(--green); color: var(--ink); }

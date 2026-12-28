@@ -109,6 +109,29 @@ public class AdminSchoolTests : FunctionalTest
     }
 
     [Fact]
+    public async Task ContactDetails_ShouldChange_OnlyWhenSent()
+    {
+        await ArrangeAsync();
+        var path = $"api/users/{_student.Id}";
+
+        (await HttpClient.PutAsJsonAsync(path, new { fullName = "Amine H", phoneNumber = "+1 555", address = "1 Main St" }))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+        var student = await GetAsync<UserDetailsResponse>(path);
+        (student.Email, student.PhoneNumber, student.Address).Should().Be(("amine@example.com", "+1 555", "1 Main St"));
+
+        // An empty detail is removed.
+        (await HttpClient.PutAsJsonAsync(path, new { fullName = "Amine H", email = "" }))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+        student = await GetAsync<UserDetailsResponse>(path);
+        (student.Email, student.PhoneNumber, student.Address).Should().Be((null, "+1 555", "1 Main St"));
+
+        (await HttpClient.PutAsJsonAsync(path, new { fullName = "Amine H", email = "not an email" }))
+            .StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await HttpClient.PutAsJsonAsync(path, new { fullName = "Amine H", phoneNumber = new string('1', 31) }))
+            .StatusCode.Should().Be(HttpStatusCode.BadRequest);
+    }
+
+    [Fact]
     public async Task Parent_ShouldBeLinkedAgain_AfterBeingUnlinked()
     {
         await ArrangeAsync();

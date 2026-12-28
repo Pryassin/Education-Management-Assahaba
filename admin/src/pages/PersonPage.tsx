@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api, type Person, type PersonDetails, type Session } from '../api';
+import { api, type Contact, type Person, type PersonDetails, type Session } from '../api';
 import { AddToClass } from '../components/AddToClass';
 import { Icon } from '../components/Icon';
 import { PersonPicker } from '../components/PersonPicker';
@@ -39,14 +39,7 @@ export function PersonPage({ session }: { session: Session }) {
               {data!.role === 'Parent' && <Children parent={data!} />}
               {data!.role === 'Teacher' && <TeacherGroups teacher={data!} />}
               <SectionTitle title={t('Contact details')} />
-              <section className="card">
-                {[[t('Email'), data!.email], [t('Phone'), data!.phoneNumber], [t('Address'), data!.address]].map(([label, value]) => (
-                  <div key={label} className="contact">
-                    <span className="muted">{label}</span>
-                    <span>{value ?? <span className="muted">{t('Not added')}</span>}</span>
-                  </div>
-                ))}
-              </section>
+              <ContactForm key={data!.id} person={data!} />
             </div>
           </div>
         )}
@@ -102,6 +95,38 @@ function AccountForm({ person, isOwn }: { person: PersonDetails; isOwn: boolean 
         label={t('New password')} type="password" placeholder={t('Leave empty to keep it')} hint={t('At least 6 characters')}
         minLength={6} autoComplete="new-password" value={password} onChange={(e) => edit(() => setPassword(e.target.value))}
       />}
+      <ErrorText error={save.error} />
+      {save.isSuccess && <p className="success" role="status">{t('Changes saved.')}</p>}
+      <button className="button" disabled={save.isPending}>{t('Save changes')}</button>
+    </form>
+  );
+}
+
+function ContactForm({ person }: { person: PersonDetails }) {
+  const [saved, setSaved] = useState<Contact>({
+    email: person.email ?? '', phoneNumber: person.phoneNumber ?? '', address: person.address ?? '',
+  });
+  const [contact, setContact] = useState(saved);
+  const save = useChange((input: Contact) => {
+    // Only what the admin changed, because the person can change their details in the app at the same time.
+    const changed = Object.entries(input).filter(([key, value]) => value !== saved[key as keyof Contact]);
+    return api.updateContact(person.id, person.fullName, Object.fromEntries(changed));
+  }, () => setSaved(contact));
+  const field = (key: keyof Contact) => ({
+    value: contact[key],
+    placeholder: t('Not added'),
+    autoComplete: 'off',
+    disabled: save.isPending,
+    onChange: (event: ChangeEvent<HTMLInputElement>) => {
+      setContact({ ...contact, [key]: event.target.value });
+      save.reset();
+    },
+  });
+  return (
+    <form className="card" aria-label={t('Contact details')} onSubmit={submit(() => save.mutate(contact))}>
+      <TextField label={t('Email')} type="email" maxLength={254} {...field('email')} />
+      <TextField label={t('Phone')} type="tel" maxLength={30} {...field('phoneNumber')} />
+      <TextField label={t('Address')} maxLength={200} {...field('address')} />
       <ErrorText error={save.error} />
       {save.isSuccess && <p className="success" role="status">{t('Changes saved.')}</p>}
       <button className="button" disabled={save.isPending}>{t('Save changes')}</button>
