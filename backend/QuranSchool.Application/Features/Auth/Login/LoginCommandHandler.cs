@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Abstractions.Persistence;
 using QuranSchool.Domain.Abstractions;
@@ -16,19 +17,22 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
     private readonly ILoginAttempts _attempts;
     private readonly IUserContext _userContext;
     private readonly SessionIssuer _sessions;
+    private readonly ILogger<LoginCommandHandler> _logger;
 
     public LoginCommandHandler(
         IUserRepository userRepository,
         IPasswordHasher passwordHasher,
         ILoginAttempts attempts,
         IUserContext userContext,
-        SessionIssuer sessions)
+        SessionIssuer sessions,
+        ILogger<LoginCommandHandler> logger)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
         _attempts = attempts;
         _userContext = userContext;
         _sessions = sessions;
+        _logger = logger;
     }
 
     public async Task<Result<LoginResponse>> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -36,6 +40,7 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
         var address = _userContext.ClientAddress;
         if (!_attempts.TryStart(request.Username, address))
         {
+            _logger.LogWarning("Login blocked after too many wrong passwords, from {Address}", address);
             return Result<LoginResponse>.Failure(DomainErrors.Auth.TooManyAttempts);
         }
 
@@ -45,6 +50,8 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Result<L
         var hash = user?.PasswordHash ?? (_unknownUserHash ??= _passwordHasher.Hash(Guid.NewGuid().ToString()));
         if (!_passwordHasher.Verify(request.Password, hash) || user is null)
         {
+            // Never what was typed: people sometimes type their password as the username.
+            _logger.LogWarning("Login failed for {User}, from {Address}", user?.Id.ToString() ?? "an unknown username", address);
             return Result<LoginResponse>.Failure(DomainErrors.Auth.InvalidCredentials);
         }
 

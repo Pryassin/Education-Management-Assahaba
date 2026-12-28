@@ -42,6 +42,11 @@ personal data of children, so the other place must be private and encrypted.
 
 Put a backup back with `./restore.sh backups/<file>`. Try this before the school starts, and a few times a year.
 
+## When something goes wrong
+
+`docker compose logs --since 24h backend` shows the errors, and the logins that failed or were blocked. It never shows
+passwords, but it has the addresses of visitors, so do not share it. Old lines are removed when the log reaches 50 MB.
+
 ## Good to know
 
 - `docker compose down -v` deletes the database. Never use `-v` here.

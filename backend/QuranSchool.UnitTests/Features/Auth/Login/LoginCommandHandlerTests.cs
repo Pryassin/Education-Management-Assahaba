@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Xunit;
 using QuranSchool.Application.Abstractions.Authentication;
@@ -18,6 +19,7 @@ public class LoginCommandHandlerTests
     private readonly IPasswordHasher _passwordHasherMock;
     private readonly IRefreshTokenRepository _refreshTokensMock = Substitute.For<IRefreshTokenRepository>();
     private readonly LoginAttempts _attempts = new();
+    private readonly ILogger<LoginCommandHandler> _logger = Substitute.For<ILogger<LoginCommandHandler>>();
     private readonly LoginCommandHandler _handler;
 
     public LoginCommandHandlerTests()
@@ -30,7 +32,27 @@ public class LoginCommandHandlerTests
         userContext.ClientAddress.Returns("address");
         _passwordHasherMock.Hash(Arg.Any<string>()).Returns("hash");
         _handler = new LoginCommandHandler(
-            _userRepositoryMock, _passwordHasherMock, _attempts, userContext, new SessionIssuer(jwtProvider, _refreshTokensMock));
+            _userRepositoryMock, _passwordHasherMock, _attempts, userContext, new SessionIssuer(jwtProvider, _refreshTokensMock), _logger);
+    }
+
+    private IEnumerable<string> Logged() => _logger.ReceivedCalls().Select(call => call.GetArguments()[2]!.ToString()!);
+
+    [Fact]
+    public async Task Handle_ShouldLogFailedLogins_WithoutWhatWasTyped()
+    {
+        var user = User.Create("user", "hash", "User", UserRole.Student).Value;
+        _userRepositoryMock.GetByUsernameAsync("user", Arg.Any<CancellationToken>()).Returns(user);
+
+        await _handler.Handle(new LoginCommand("my-secret", "x"), default);
+        for (var i = 0; i <= LoginAttempts.MaxPerUserAndAddress; i++)
+        {
+            await _handler.Handle(new LoginCommand("user", "my-secret"), default);
+        }
+
+        Logged().First().Should().Be("Login failed for an unknown username, from address");
+        Logged().Should().Contain($"Login failed for {user.Id}, from address");
+        Logged().Last().Should().Be("Login blocked after too many wrong passwords, from address");
+        Logged().Should().NotContain(line => line.Contains("my-secret"));
     }
 
     [Fact]

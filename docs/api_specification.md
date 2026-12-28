@@ -301,6 +301,15 @@ Teachers only see submissions for their own assignments. Each item has the stude
 
 ---
 
+### Delete Submission
+
+**DELETE** `/submissions/{submissionId}`
+
+For the student who sent it until it is graded (`409` with `Submission.AlreadyGraded` after that), the teacher of the
+group, and admins.
+
+---
+
 ### Record Attendance
 
 **POST** `/attendance/mark`

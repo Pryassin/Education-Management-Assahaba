@@ -1,6 +1,7 @@
 using System.Net;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using QuranSchool.API;
 using QuranSchool.IntegrationTests.Abstractions;
 using Xunit;
@@ -26,6 +27,11 @@ public class OnlineTests : FunctionalTest
         response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
         (await response.Content.ReadAsStringAsync()).Should().NotContain("Test exception");
     }
+
+    /// <summary>Without this setting nothing is logged, and nobody notices.</summary>
+    [Fact]
+    public void Log_ShouldBeWritten() =>
+        ServiceProvider.GetRequiredService<IConfiguration>()["Serilog:WriteTo:0:Name"].Should().Be("Console");
 
     [Theory]
     [InlineData("", "Host=db;Password=long-and-random")]

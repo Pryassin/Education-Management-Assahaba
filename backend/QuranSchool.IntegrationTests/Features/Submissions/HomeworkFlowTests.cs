@@ -222,6 +222,36 @@ public class HomeworkFlowTests : FunctionalTest
     }
 
     [Fact]
+    public async Task Delete_ShouldOnlyBeAllowed_ForPeopleOfTheAnswer()
+    {
+        await ArrangeAsync();
+        await LoginAsync("student1");
+        var id = await (await SubmitAsync()).Content.ReadFromJsonAsync<Guid>();
+        Task<HttpResponseMessage> DeleteAsync() => HttpClient.DeleteAsync($"api/submissions/{id}");
+
+        // The student's own parent too: they only follow the homework.
+        foreach (var other in new[] { "student2", "parent1", "parent2", "teacher2" })
+        {
+            await LoginAsync(other);
+            (await DeleteAsync()).StatusCode.Should().Be(HttpStatusCode.Forbidden, other);
+        }
+
+        // The teacher of the group can grade and delete it, the student not after the grade.
+        await LoginAsync("teacher1");
+        await HttpClient.PostAsJsonAsync($"api/submissions/{id}/grade", new GradeSubmissionRequest(20, null));
+        await LoginAsync("student1");
+        (await DeleteAsync()).StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await GetMyAssignmentAsync()).Submission!.Grade.Should().Be(20);
+        await LoginAsync("teacher1");
+        (await DeleteAsync()).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        await LoginAsync("student1");
+        id = await (await SubmitAsync()).Content.ReadFromJsonAsync<Guid>();
+        await LoginAsync("admin", "admin123");
+        (await DeleteAsync()).StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
     public async Task GetMy_ShouldHideHomeworkFromBeforeTheStudentJoined()
     {
         await ArrangeAsync();

@@ -79,6 +79,7 @@ public static class DomainErrors
     {
         public static readonly Error NotFound = Error.NotFound("Submission.NotFound", "Submission not found.");
         public static readonly Error AlreadySubmitted = Error.Conflict("Submission.AlreadySubmitted", "You have already submitted this assignment.");
+        public static readonly Error AlreadyGraded = Error.Conflict("Submission.AlreadyGraded", "A graded answer can no longer be deleted.");
         public static readonly Error EmptyAssignmentId = Error.Validation("Submission.EmptyAssignmentId", "Assignment ID cannot be empty.");
         public static readonly Error EmptyStudentId = Error.Validation("Submission.EmptyStudentId", "Student ID cannot be empty.");
         public static readonly Error EmptyAnswer = Error.Validation("Submission.EmptyAnswer", "Add a written answer or at least one file.");
