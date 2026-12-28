@@ -3,10 +3,12 @@ using NSubstitute;
 using Xunit;
 using QuranSchool.Application.Abstractions.Authentication;
 using QuranSchool.Application.Abstractions.Persistence;
+using QuranSchool.Application.Features.Auth;
 using QuranSchool.Application.Features.Auth.Login;
 using QuranSchool.Domain.Entities;
 using QuranSchool.Domain.Enums;
 using QuranSchool.Domain.Errors;
+using QuranSchool.Infrastructure.Authentication;
 
 namespace QuranSchool.UnitTests.Features.Auth.Login;
 
@@ -14,15 +16,21 @@ public class LoginCommandHandlerTests
 {
     private readonly IUserRepository _userRepositoryMock;
     private readonly IPasswordHasher _passwordHasherMock;
-    private readonly IJwtProvider _jwtProviderMock;
+    private readonly IRefreshTokenRepository _refreshTokensMock = Substitute.For<IRefreshTokenRepository>();
+    private readonly LoginAttempts _attempts = new();
     private readonly LoginCommandHandler _handler;
 
     public LoginCommandHandlerTests()
     {
         _userRepositoryMock = Substitute.For<IUserRepository>();
         _passwordHasherMock = Substitute.For<IPasswordHasher>();
-        _jwtProviderMock = Substitute.For<IJwtProvider>();
-        _handler = new LoginCommandHandler(_userRepositoryMock, _passwordHasherMock, _jwtProviderMock);
+        var jwtProvider = Substitute.For<IJwtProvider>();
+        jwtProvider.Generate(Arg.Any<User>()).Returns("token");
+        var userContext = Substitute.For<IUserContext>();
+        userContext.ClientAddress.Returns("address");
+        _passwordHasherMock.Hash(Arg.Any<string>()).Returns("hash");
+        _handler = new LoginCommandHandler(
+            _userRepositoryMock, _passwordHasherMock, _attempts, userContext, new SessionIssuer(jwtProvider, _refreshTokensMock));
     }
 
     [Fact]
@@ -54,5 +62,23 @@ public class LoginCommandHandlerTests
 
         // Assert
         result.IsFailure.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(UserRole.Student, true, true)]
+    [InlineData(UserRole.Student, false, false)]
+    [InlineData(UserRole.Admin, true, false)]
+    public async Task Handle_ShouldKeepOnlyPhonesOfOthersThanAdminsLoggedIn(UserRole role, bool asks, bool stays)
+    {
+        var user = User.Create("user", "hash", "User", role).Value;
+        _userRepositoryMock.GetByUsernameAsync("user", Arg.Any<CancellationToken>()).Returns(user);
+        _passwordHasherMock.Verify("right", "hash").Returns(true);
+
+        var result = await _handler.Handle(new LoginCommand("user", "right", asks), default);
+
+        (result.Value.RefreshToken is not null).Should().Be(stays);
+        // The database never gets the token itself.
+        await _refreshTokensMock.DidNotReceive().AddAsync(
+            Arg.Is<RefreshToken>(t => t.TokenHash == result.Value.RefreshToken), Arg.Any<CancellationToken>());
     }
 }

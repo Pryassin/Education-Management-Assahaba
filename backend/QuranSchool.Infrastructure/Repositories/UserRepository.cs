@@ -28,6 +28,14 @@ public class UserRepository : IUserRepository
             .FirstOrDefaultAsync(u => u.PhotoId == photoId, cancellationToken);
     }
 
+    public async Task<int?> GetSessionVersionAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await _dbContext.Users
+            .Where(u => u.Id == id)
+            .Select(u => (int?)u.SessionVersion)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<User?> GetByUsernameAsync(string username, CancellationToken cancellationToken = default)
     {
         return await _dbContext.Users

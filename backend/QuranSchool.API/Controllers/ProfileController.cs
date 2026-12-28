@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
 using QuranSchool.Application.Abstractions.Authentication;
+using QuranSchool.Application.Features.Auth.Login;
 using QuranSchool.Application.Features.Profile.ChangePassword;
 using QuranSchool.Application.Features.Profile.Get;
 using QuranSchool.Application.Features.Profile.SetDeletionRequest;
@@ -71,17 +72,17 @@ public class ProfileController : ApiController
     }
 
     /// <summary>
-    /// Changes the password of the authenticated user.
+    /// Changes the password of the authenticated user. All their sessions end, also this one: continue with the new one.
     /// </summary>
     /// <param name="request">The current password, and the new one with at least 6 characters.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Success if the password was changed.</returns>
+    /// <returns>The new session.</returns>
     [HttpPut(ApiRoutes.Profile.Password)]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
     {
-        var command = new ChangePasswordCommand(_userContext.UserId, request.CurrentPassword, request.NewPassword);
+        var command = new ChangePasswordCommand(_userContext.UserId, request.CurrentPassword, request.NewPassword, request.StaySignedIn);
         var result = await _sender.Send(command, cancellationToken);
         return HandleResult(result);
     }
@@ -116,7 +117,7 @@ public class ProfileController : ApiController
     }
 }
 
-public record ChangePasswordRequest(string CurrentPassword, string NewPassword);
+public record ChangePasswordRequest(string CurrentPassword, string NewPassword, bool StaySignedIn = false);
 
 public record SetPhotoRequest(Guid? FileId);
 

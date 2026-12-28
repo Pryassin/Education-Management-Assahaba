@@ -28,6 +28,8 @@ public static class DomainErrors
     public static class Auth
     {
         public static readonly Error InvalidCredentials = Error.Unauthorized("Auth.InvalidCredentials", "Invalid username or password.");
+        public static readonly Error TooManyAttempts = Error.TooManyRequests("Auth.TooManyAttempts", "Too many wrong passwords. Wait 15 minutes and try again.");
+        public static readonly Error SessionEnded = Error.Unauthorized("Auth.SessionEnded", "The session has ended. Log in again.");
     }
 
     public static class Class
@@ -87,6 +89,8 @@ public static class DomainErrors
         public static readonly Error NotFound = Error.NotFound("File.NotFound", "File not found.");
         public static readonly Error Empty = Error.Validation("File.Empty", "The file is empty.");
         public static readonly Error TooLarge = Error.Validation("File.TooLarge", "The file is larger than 10 MB.");
+        public static readonly Error QuotaExceeded = Error.Validation("File.QuotaExceeded", "You have used all your space for files.");
+        public static readonly Error StorageFull = Error.Validation("File.StorageFull", "The school has no space left for files. Tell the school office.");
         public static readonly Error InvalidType = Error.Validation("File.InvalidType", "Only PDF, JPG and PNG files are allowed.");
         public static readonly Error EmptyOwnerId = Error.Validation("File.EmptyOwnerId", "Owner ID cannot be empty.");
         public static readonly Error EmptyName = Error.Validation("File.EmptyName", "File name cannot be empty.");

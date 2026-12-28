@@ -21,7 +21,7 @@ export function ChangePassword({ onClose }: { onClose: () => void }) {
   return (
     <FormDialog
       title={t('Change password')}
-      text={t('You use the new password the next time you log in.')}
+      text={t('Your other devices are logged out.')}
       width={480}
       action={t('Save')}
       isBusy={save.isPending}

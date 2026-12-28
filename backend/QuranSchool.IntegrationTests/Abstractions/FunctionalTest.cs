@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Hosting;
 using System.Net.Http.Json;
 using System.Linq;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -16,8 +17,11 @@ public abstract class FunctionalTest : IAsyncLifetime
         .WithImage("postgres:17-alpine")
         .WithDatabase("QuranSchool")
         .WithUsername("postgres")
-        .WithPassword("postgres")
+        .WithPassword("not-the-example")
         .Build();
+
+    protected virtual string? AdminPassword => null;
+    protected virtual string EnvironmentName => "Development";
 
     protected HttpClient HttpClient { get; private set; } = default!;
     protected IServiceProvider ServiceProvider { get; private set; } = default!;
@@ -32,6 +36,7 @@ public abstract class FunctionalTest : IAsyncLifetime
         await _dbContainer.StartAsync();
 
         Environment.SetEnvironmentVariable("DEFAULT_CONNECTION", _dbContainer.GetConnectionString());
+        Environment.SetEnvironmentVariable("JWT_SECRET_KEY", JwtTestHelper.SecretKey);
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
 
         var factory = new WebApplicationFactory<Program>()
@@ -47,14 +52,20 @@ public abstract class FunctionalTest : IAsyncLifetime
                     config.AddInMemoryCollection(new Dictionary<string, string?>
                     {
                         ["DEFAULT_CONNECTION"] = _dbContainer.GetConnectionString(),
-                        ["JWT_SECRET_KEY"] = "super-secret-key-that-is-at-least-32-characters-long",
+                        ["JWT_SECRET_KEY"] = JwtTestHelper.SecretKey,
                         ["JWT_ISSUER"] = "QuranSchool",
-                        ["JWT_AUDIENCE"] = "QuranSchool"
+                        ["JWT_AUDIENCE"] = "QuranSchool",
+                        ["ADMIN_PASSWORD"] = AdminPassword
                     });
                 });
 
+                builder.UseEnvironment(EnvironmentName);
+
                 builder.ConfigureServices(services =>
                 {
+                    // The controller that fails on purpose exists only in the tests.
+                    services.AddControllers().AddApplicationPart(typeof(FunctionalTest).Assembly);
+
                     var descriptor = services.SingleOrDefault(
                         d => d.ServiceType == typeof(DbContextOptions<ApplicationDbContext>));
 

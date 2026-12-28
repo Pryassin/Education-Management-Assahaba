@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { beforeEach, expect, test, vi } from 'vitest';
-import { saveSession, type Dashboard } from './api';
+import { api, readSession, saveSession, type Dashboard } from './api';
 import { App } from './App';
 
 const dashboard: Dashboard = {
@@ -168,10 +168,36 @@ test('admins change their own password with the current one', async () => {
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   expect((await dialog.findByRole('alert')).textContent).toBe('The current password is wrong.');
 
-  answers['PUT /profile/password'] = {};
+  answers['PUT /profile/password'] = { body: { token: 'new', username: 'admin', fullName: 'Admin', role: 'Admin' } };
   await user.clear(dialog.getByLabelText('Current password'));
   await user.type(dialog.getByLabelText('Current password'), 'admin123');
   await user.click(dialog.getByRole('button', { name: 'Save' }));
   await screen.findByText('Your password was changed.');
   expect(requests('PUT /profile/password').at(-1)?.body).toEqual({ currentPassword: 'admin123', newPassword: 'changed1' });
+});
+
+test('a new password continues with the new session', async () => {
+  const user = userEvent.setup();
+  logIn();
+  answers['PUT /profile/password'] = { body: { token: 'new', username: 'admin', fullName: 'Admin', role: 'Admin' } };
+  await api.changePassword('old password', 'new password');
+  expect(readSession()?.token).toBe('new');
+
+  open('/');
+  await user.click(await screen.findByRole('link', { name: 'People' }));
+  await screen.findByText('Amine Haddad');
+});
+
+test('too many wrong passwords are explained at once', async () => {
+  const user = userEvent.setup();
+  answers['POST /auth/login'] = {
+    status: 429,
+    body: { type: 'Auth.TooManyAttempts', detail: 'Too many wrong passwords. Wait 15 minutes and try again.' },
+  };
+  open('/');
+  await user.type(screen.getByLabelText('Username'), 'admin');
+  await user.type(screen.getByLabelText('Password'), 'secret1');
+  await user.click(screen.getByRole('button', { name: 'Log in' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('Wait 15 minutes');
+  expect(requests('POST /auth/login')).toHaveLength(1);
 });

@@ -170,25 +170,32 @@ async function send(method: string, path: string, body?: unknown, attempt = 0): 
   if (response.ok) return response;
 
   // The backend did nothing with this request, so it is safe to send it again.
-  if (response.status === 429 && attempt < limitRetries) {
+  const error = await readError(response);
+  if (response.status === 429 && !error.isFinal && attempt < limitRetries) {
     await new Promise((resolve) => setTimeout(resolve, limitDelay));
     return send(method, path, body, attempt + 1);
   }
-  if (response.status === 401 && session) onExpired();
-  throw new ApiError(await readError(response), response.status);
+  // A new password replaces the session, so a late answer to the old one does not count.
+  if (response.status === 401 && session && session.token === readSession()?.token) onExpired();
+  throw new ApiError(error.message, response.status);
 }
 
-async function readError(response: Response): Promise<string> {
-  if (response.status === 429) return t('Too many requests. Wait a few seconds and try again.');
-  if (response.status === 403) return t('Your account is not allowed to do this.');
-  try {
-    const problem = await response.json();
-    const details = (problem.errors as { description?: string }[] | null)?.flatMap((e) => e.description ?? []);
-    if (Array.isArray(details) && details.length > 0) return details.map(serverError).join(' ');
-    if (response.status < 500 && problem.detail) return serverError(problem.detail);
-  } catch {
-    // Not a problem description: the general message is used.
-  }
+/** `isFinal` is true when sending the request again soon cannot help. */
+async function readError(response: Response): Promise<{ message: string; isFinal: boolean }> {
+  const problem = await response.json().catch(() => null);
+  // The backend stops people who guess passwords. Its text says how long to wait.
+  const isFinal = problem?.type === 'Auth.TooManyAttempts';
+  return { message: isFinal ? serverError(problem.detail) : describe(response.status, problem), isFinal };
+}
+
+function describe(status: number, problem: { errors?: unknown; detail?: string } | null): string {
+  if (status === 429) return t('Too many requests. Wait a few seconds and try again.');
+  if (status === 403) return t('Your account is not allowed to do this.');
+  const details = Array.isArray(problem?.errors)
+    ? problem.errors.flatMap((e: { description?: string }) => e.description ?? [])
+    : [];
+  if (details.length > 0) return details.map(serverError).join(' ');
+  if (status < 500 && problem?.detail) return serverError(problem.detail);
   return t('Something went wrong on the school server. Try again.');
 }
 
@@ -214,9 +221,9 @@ export const api = {
     if (options.search) query.set('searchTerm', options.search);
     return get<Page<PersonRow>>(`/users?${query}`);
   },
-  /** Of the admin who is logged in. */
-  changePassword: (currentPassword: string, newPassword: string) =>
-    put('/profile/password', { currentPassword, newPassword }),
+  /** Of the admin who is logged in. It ends all their sessions, so this one continues with a new one. */
+  changePassword: async (currentPassword: string, newPassword: string) =>
+    saveSession(await json<Session>('PUT', '/profile/password', { currentPassword, newPassword })),
   person: (id: string) => get<PersonDetails>(`/users/${id}`),
   addPerson: (person: { username: string; password: string; fullName: string; role: Role }) =>
     post<string>('/users/register', { ...person, role: roleNumbers[person.role] }),

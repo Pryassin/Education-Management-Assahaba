@@ -87,7 +87,7 @@ export const french = {
   // Change password
   'Change password': 'Changer le mot de passe',
   'Current password': 'Mot de passe actuel',
-  'You use the new password the next time you log in.': 'Vous utiliserez le nouveau mot de passe à la prochaine connexion.',
+  'Your other devices are logged out.': 'Vos autres appareils sont déconnectés.',
   'Your password was changed.': 'Votre mot de passe a été changé.',
 
   // Days
@@ -334,6 +334,11 @@ export const french = {
 /** The messages of the backend that an admin can get. See DomainErrors.cs. */
 export const frenchServerErrors: Record<string, string> = {
   'Invalid username or password.': 'Nom d’utilisateur ou mot de passe incorrect.',
+  'Too many wrong passwords. Wait 15 minutes and try again.':
+    'Trop de mots de passe incorrects. Attendez 15 minutes et réessayez.',
+  'You have used all your space for files.': 'Vous avez utilisé tout votre espace pour les fichiers.',
+  'The school has no space left for files. Tell the school office.':
+    'L’école n’a plus d’espace pour les fichiers. Prévenez le secrétariat.',
   'User not found.': 'Personne introuvable.',
   'Username is already taken.': 'Ce nom d’utilisateur est déjà pris.',
   'Username cannot be empty.': 'Le nom d’utilisateur ne peut pas être vide.',

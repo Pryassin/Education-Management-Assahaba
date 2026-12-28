@@ -32,6 +32,9 @@ public class User : Entity
     /// <summary>When the user asked to delete their account. An admin has to accept it.</summary>
     public DateTime? DeletionRequestedAt { get; private set; }
 
+    /// <summary>Changes with the password. Sessions that were made for an older version are refused.</summary>
+    public int SessionVersion { get; private set; }
+
     public static Result<User> Create(string username, string passwordHash, string fullName, UserRole role)
     {
         if (string.IsNullOrWhiteSpace(username))
@@ -83,6 +86,7 @@ public class User : Entity
         if (!string.IsNullOrWhiteSpace(passwordHash))
         {
             PasswordHash = passwordHash;
+            SessionVersion++;
         }
 
         return Result.Success();

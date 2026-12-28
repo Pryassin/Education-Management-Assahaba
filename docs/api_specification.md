@@ -24,7 +24,8 @@ Authorization: Bearer <token>
 ```json
 {
   "username": "string",
-  "password": "string"
+  "password": "string",
+  "staySignedIn": false
 }
 ```
 
@@ -33,13 +34,29 @@ Authorization: Bearer <token>
 ```json
 {
   "token": "jwt",
-  "user": {
-    "id": "uuid",
-    "fullName": "string",
-    "role": "Admin | Teacher | Student | Parent"
-  }
+  "username": "string",
+  "fullName": "string",
+  "role": "Admin | Teacher | Student | Parent",
+  "refreshToken": "string | null"
 }
 ```
+
+The token works for 8 hours. With `staySignedIn` the answer has a refresh token too, but never for admins.
+After 5 wrong passwords the answer is `429` with the type `Auth.TooManyAttempts` for 15 minutes.
+
+### Continue a session
+
+**POST** `/auth/refresh` with `{ "refreshToken": "string" }` answers like the login, with a new token and the same
+refresh token. It works until 60 days without use, and at most one year. `401` means that the user must log in again.
+
+### Log out
+
+**POST** `/auth/logout` with `{ "refreshToken": "string" }` makes the refresh token useless.
+
+### When sessions end
+
+A new password and a deleted account end all sessions of the user at once. `PUT /profile/password` therefore answers
+with a new session, like the login, and also takes `staySignedIn`.
 
 ---
 
