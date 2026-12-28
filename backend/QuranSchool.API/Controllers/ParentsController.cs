@@ -71,7 +71,11 @@ public class ParentsController : ApiController
     [ProducesResponseType(typeof(List<AttendanceResponse>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetChildAttendance(Guid studentId, CancellationToken cancellationToken)
     {
-        var query = new GetMyAttendanceQuery(studentId);
+        var parentIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+        if (parentIdClaim == null || !Guid.TryParse(parentIdClaim.Value, out var parentId))
+            return Unauthorized();
+
+        var query = new GetMyAttendanceQuery(studentId, parentId);
         var result = await _sender.Send(query, cancellationToken);
         return HandleResult(result);
     }

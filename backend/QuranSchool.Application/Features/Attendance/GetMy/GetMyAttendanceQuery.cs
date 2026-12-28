@@ -13,4 +13,5 @@ public record AttendanceResponse(
     AttendanceStatus Status,
     Guid? TeacherPhotoId);
 
-public record GetMyAttendanceQuery(Guid StudentId) : IRequest<Result<List<AttendanceResponse>>>;
+/// <param name="ParentId">Set when a parent asks. The list is empty if the student is not their child.</param>
+public record GetMyAttendanceQuery(Guid StudentId, Guid? ParentId = null) : IRequest<Result<List<AttendanceResponse>>>;

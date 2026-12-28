@@ -7,14 +7,24 @@ namespace QuranSchool.Application.Features.Attendance.GetMy;
 public sealed class GetMyAttendanceQueryHandler : IRequestHandler<GetMyAttendanceQuery, Result<List<AttendanceResponse>>>
 {
     private readonly IAttendanceRepository _attendanceRepository;
+    private readonly IUserRepository _userRepository;
 
-    public GetMyAttendanceQueryHandler(IAttendanceRepository attendanceRepository)
+    public GetMyAttendanceQueryHandler(
+        IAttendanceRepository attendanceRepository,
+        IUserRepository userRepository)
     {
         _attendanceRepository = attendanceRepository;
+        _userRepository = userRepository;
     }
 
     public async Task<Result<List<AttendanceResponse>>> Handle(GetMyAttendanceQuery request, CancellationToken cancellationToken)
     {
+        if (request.ParentId is { } parentId &&
+            !await _userRepository.IsParentLinkedAsync(parentId, request.StudentId, cancellationToken))
+        {
+            return new List<AttendanceResponse>();
+        }
+
         var records = await _attendanceRepository.GetRecordsByStudentIdAsync(request.StudentId, cancellationToken);
 
         var response = records.Select(r => new AttendanceResponse(

@@ -2,10 +2,15 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using FluentAssertions;
+using QuranSchool.Application.Features.Allocations.Create;
 using QuranSchool.Application.Features.Assignments.GetMy;
 using QuranSchool.Application.Features.Attendance.GetMy;
+using QuranSchool.Application.Features.Attendance.Mark;
 using QuranSchool.Application.Features.Auth.Login;
+using QuranSchool.Application.Features.Classes.Create;
+using QuranSchool.Application.Features.Enrollments.Create;
 using QuranSchool.Application.Features.Parents.GetChildren;
+using QuranSchool.Application.Features.Subjects.Create;
 using QuranSchool.Application.Features.Users.GetAll;
 using QuranSchool.Application.Features.Users.LinkParent;
 using QuranSchool.Application.Features.Users.Register;
@@ -171,6 +176,43 @@ public class ParentsControllerTests : FunctionalTest
         response.StatusCode.Should().Be(HttpStatusCode.OK);
         var result = await response.Content.ReadFromJsonAsync<List<AttendanceResponse>>();
         result.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task GetChildAttendance_ShouldOnlyShowTheClassesOfTheirOwnChild()
+    {
+        // Arrange
+        async Task<Guid> PostAsync<T>(string path, T body) =>
+            await (await HttpClient.PostAsJsonAsync(path, body)).Content.ReadFromJsonAsync<Guid>();
+
+        SetAuthToken(await AuthenticateAsync("admin", "admin123"));
+        var teacherId = await PostAsync("api/users/register", new RegisterUserCommand("t_att_own", "Pass123!", "T", UserRole.Teacher));
+        var studentId = await PostAsync("api/users/register", new RegisterUserCommand("s_att_own", "Pass123!", "S", UserRole.Student));
+        var parentId = await PostAsync("api/users/register", new RegisterUserCommand("p_att_own", "Pass123!", "P", UserRole.Parent));
+        await PostAsync("api/users/register", new RegisterUserCommand("p_att_other", "Pass123!", "P", UserRole.Parent));
+        var classId = await PostAsync("api/classes", new CreateClassCommand("C_Att_Own"));
+        var subjectId = await PostAsync("api/subjects", new CreateSubjectCommand("S_Att_Own"));
+        var allocationId = await PostAsync("api/allocations", new CreateAllocationCommand(teacherId, classId, subjectId));
+        await HttpClient.PostAsJsonAsync("api/enrollments", new CreateEnrollmentCommand(studentId, classId));
+        await HttpClient.PostAsJsonAsync($"api/users/{parentId}/students", studentId);
+
+        SetAuthToken(await AuthenticateAsync("t_att_own", "Pass123!"));
+        var marked = await HttpClient.PostAsJsonAsync("api/attendance/mark", new MarkAttendanceCommand(
+            allocationId,
+            DateOnly.FromDateTime(DateTime.UtcNow),
+            [new AttendanceRecordDto(studentId, AttendanceStatus.Present)]));
+        marked.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // Act
+        async Task<List<AttendanceResponse>?> ReadAsync(string parent)
+        {
+            SetAuthToken(await AuthenticateAsync(parent, "Pass123!"));
+            return await HttpClient.GetFromJsonAsync<List<AttendanceResponse>>($"api/parents/children/{studentId}/attendance");
+        }
+
+        // Assert
+        (await ReadAsync("p_att_own")).Should().ContainSingle();
+        (await ReadAsync("p_att_other")).Should().BeEmpty();
     }
 
     [Fact]
