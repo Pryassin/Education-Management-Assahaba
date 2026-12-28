@@ -2,7 +2,6 @@
 export const french = {
   // Used on several pages
   'School administration': 'Administration de l’école',
-  'School office': 'Bureau de l’école',
   'Language': 'Langue',
   'Dark mode': 'Mode sombre',
   'Light mode': 'Mode clair',
@@ -84,6 +83,12 @@ export const french = {
   '{count} classes': '{count} classes',
   '{count} subject': '{count} matière',
   '{count} subjects': '{count} matières',
+
+  // Change password
+  'Change password': 'Changer le mot de passe',
+  'Current password': 'Mot de passe actuel',
+  'You use the new password the next time you log in.': 'Vous utiliserez le nouveau mot de passe à la prochaine connexion.',
+  'Your password was changed.': 'Votre mot de passe a été changé.',
 
   // Days
   'Sunday': 'Dimanche',
@@ -332,6 +337,7 @@ export const frenchServerErrors: Record<string, string> = {
   'User not found.': 'Personne introuvable.',
   'Username is already taken.': 'Ce nom d’utilisateur est déjà pris.',
   'Username cannot be empty.': 'Le nom d’utilisateur ne peut pas être vide.',
+  'The current password is wrong.': 'Le mot de passe actuel est incorrect.',
   'Password cannot be empty.': 'Le mot de passe ne peut pas être vide.',
   'Full name cannot be empty.': 'Le nom complet ne peut pas être vide.',
   'Student is already linked to this parent.': 'Cet élève est déjà associé à ce parent.',

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using QuranSchool.API.Abstractions;
 using QuranSchool.Application.Abstractions.Authentication;
+using QuranSchool.Application.Features.Profile.ChangePassword;
 using QuranSchool.Application.Features.Profile.Get;
 using QuranSchool.Application.Features.Profile.SetDeletionRequest;
 using QuranSchool.Application.Features.Profile.SetPhoto;
@@ -70,6 +71,22 @@ public class ProfileController : ApiController
     }
 
     /// <summary>
+    /// Changes the password of the authenticated user.
+    /// </summary>
+    /// <param name="request">The current password, and the new one with at least 6 characters.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>Success if the password was changed.</returns>
+    [HttpPut(ApiRoutes.Profile.Password)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        var command = new ChangePasswordCommand(_userContext.UserId, request.CurrentPassword, request.NewPassword);
+        var result = await _sender.Send(command, cancellationToken);
+        return HandleResult(result);
+    }
+
+    /// <summary>
     /// Asks to delete the account of the authenticated student, teacher or parent. An admin has to accept it.
     /// </summary>
     /// <param name="cancellationToken">Cancellation token.</param>
@@ -98,6 +115,8 @@ public class ProfileController : ApiController
         return HandleResult(result);
     }
 }
+
+public record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public record SetPhotoRequest(Guid? FileId);
 

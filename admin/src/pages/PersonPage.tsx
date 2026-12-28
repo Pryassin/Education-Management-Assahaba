@@ -32,7 +32,7 @@ export function PersonPage({ session }: { session: Session }) {
       <Loaded queries={[person]}>
         {() => (
           <div className="details">
-            <AccountForm key={data!.id} person={data!} />
+            <AccountForm key={data!.id} person={data!} isOwn={data!.username === session.username} />
             <div className="details-main">
               {data!.role === 'Student' && <StudentClasses student={data!} />}
               {data!.role === 'Student' && <StudentParents student={data!} />}
@@ -77,7 +77,7 @@ function describe(person: PersonDetails): string {
   }
 }
 
-function AccountForm({ person }: { person: PersonDetails }) {
+function AccountForm({ person, isOwn }: { person: PersonDetails; isOwn: boolean }) {
   const [fullName, setFullName] = useState(person.fullName);
   const [password, setPassword] = useState('');
   const save = useChange(() => api.updatePerson(person.id, fullName.trim(), password), () => setPassword(''));
@@ -97,10 +97,11 @@ function AccountForm({ person }: { person: PersonDetails }) {
         <strong className="label">{t('Username')}</strong>
         <span className="subtitle">{person.username}</span>
       </div>
-      <TextField
+      {/* Admins change their own password in the menu, with the current one. */}
+      {!isOwn && <TextField
         label={t('New password')} type="password" placeholder={t('Leave empty to keep it')} hint={t('At least 6 characters')}
         minLength={6} autoComplete="new-password" value={password} onChange={(e) => edit(() => setPassword(e.target.value))}
-      />
+      />}
       <ErrorText error={save.error} />
       {save.isSuccess && <p className="success" role="status">{t('Changes saved.')}</p>}
       <button className="button" disabled={save.isPending}>{t('Save changes')}</button>

@@ -16,6 +16,8 @@ public static class DomainErrors
         public static readonly Error NotAuthorized = Error.Forbidden("User.NotAuthorized", "You are not authorized to perform this action.");
         public static readonly Error NoDeletionRequest = Error.NotFound("User.NoDeletionRequest", "This user has not asked to delete their account.");
         public static readonly Error InvalidPhoto = Error.Validation("User.InvalidPhoto", "The photo does not exist or cannot be used for this profile.");
+        // Not Unauthorized: the login is still valid.
+        public static readonly Error WrongPassword = Error.Validation("User.WrongPassword", "The current password is wrong.");
         public static readonly Error EmptyUsername = Error.Validation("User.EmptyUsername", "Username cannot be empty.");
         public static readonly Error EmptyPassword = Error.Validation("User.EmptyPassword", "Password cannot be empty.");
         public static readonly Error EmptyFullName = Error.Validation("User.EmptyFullName", "Full name cannot be empty.");

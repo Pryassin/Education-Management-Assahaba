@@ -168,6 +168,8 @@ a:hover { color: var(--green-dark); }
   border-top: 1px solid var(--tint-line);
 }
 .account .name { font-size: 14px; }
+.text-button { align-self: flex-start; min-height: 28px; padding: 0; border: 0; background: transparent; color: var(--green); font-size: 13px; text-align: left; }
+.text-button:hover { color: var(--green-dark); text-decoration: underline; }
 .page-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
 .back { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 14px; font-weight: 500; text-decoration: none; }
 .section-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }

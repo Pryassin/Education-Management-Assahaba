@@ -155,3 +155,23 @@ test('errors of the backend are translated', async () => {
   await user.click(screen.getByRole('button', { name: 'Se connecter' }));
   expect((await screen.findByRole('alert')).textContent).toBe('Nom d’utilisateur ou mot de passe incorrect.');
 });
+
+test('admins change their own password with the current one', async () => {
+  const user = userEvent.setup();
+  logIn();
+  answers['PUT /profile/password'] = { status: 400, body: { detail: 'The current password is wrong.' } };
+  open('/');
+  await user.click(screen.getByRole('button', { name: 'Change password' }));
+  const dialog = within(screen.getByRole('dialog'));
+  await user.type(dialog.getByLabelText('Current password'), 'wrong');
+  await user.type(dialog.getByLabelText('New password'), 'changed1');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  expect((await dialog.findByRole('alert')).textContent).toBe('The current password is wrong.');
+
+  answers['PUT /profile/password'] = {};
+  await user.clear(dialog.getByLabelText('Current password'));
+  await user.type(dialog.getByLabelText('Current password'), 'admin123');
+  await user.click(dialog.getByRole('button', { name: 'Save' }));
+  await screen.findByText('Your password was changed.');
+  expect(requests('PUT /profile/password').at(-1)?.body).toEqual({ currentPassword: 'admin123', newPassword: 'changed1' });
+});

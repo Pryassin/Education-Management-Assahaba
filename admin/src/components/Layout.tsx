@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { api, type Session } from '../api';
 import logo from '../assets/logo.svg';
+import { ChangePassword } from './ChangePassword';
 import { Icon, type IconName } from './Icon';
 import { SettingsBar } from './SettingsBar';
 import { Avatar, IconButton } from './ui';
@@ -21,6 +22,7 @@ const pages: { to: string; label: Text; icon: IconName }[] = [
 export function Layout({ session, onLogout }: { session: Session; onLogout: () => void }) {
   const { data } = useQuery({ queryKey: ['dashboard'], queryFn: api.dashboard });
   const waiting = data?.deletionRequests ?? 0;
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -53,7 +55,7 @@ export function Layout({ session, onLogout }: { session: Session; onLogout: () =
             <Avatar name={session.fullName} />
             <span className="stack-2">
               <span className="name">{session.fullName}</span>
-              <span className="small">{t('School office')}</span>
+              <button type="button" className="text-button" onClick={() => setIsChangingPassword(true)}>{t('Change password')}</button>
             </span>
           </span>
           <IconButton icon="logout" label={t('Log out')} className="icon-button red" onClick={onLogout} />
@@ -64,6 +66,7 @@ export function Layout({ session, onLogout }: { session: Session; onLogout: () =
           <Outlet />
         </div>
       </main>
+      {isChangingPassword && <ChangePassword onClose={() => setIsChangingPassword(false)} />}
     </div>
   );
 }

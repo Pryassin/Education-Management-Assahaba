@@ -25,6 +25,7 @@ public static class ApiRoutes
     {
         public const string BaseRoute = $"{Base}/profile";
         public const string Photo = "photo";
+        public const string Password = "password";
         public const string DeletionRequest = "deletion-request";
     }
 

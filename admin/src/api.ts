@@ -214,6 +214,9 @@ export const api = {
     if (options.search) query.set('searchTerm', options.search);
     return get<Page<PersonRow>>(`/users?${query}`);
   },
+  /** Of the admin who is logged in. */
+  changePassword: (currentPassword: string, newPassword: string) =>
+    put('/profile/password', { currentPassword, newPassword }),
   person: (id: string) => get<PersonDetails>(`/users/${id}`),
   addPerson: (person: { username: string; password: string; fullName: string; role: Role }) =>
     post<string>('/users/register', { ...person, role: roleNumbers[person.role] }),
