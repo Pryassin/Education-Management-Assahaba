@@ -52,7 +52,7 @@ public sealed class ChangePasswordCommandHandler : IRequestHandler<ChangePasswor
         }
 
         _attempts.Succeed(user.Username, address);
-        if (PasswordPolicy.Check(request.NewPassword, user.Username, user.Role) is { } passwordError)
+        if (PasswordPolicy.Check(request.NewPassword, user.Username, user.FullName, user.Role) is { } passwordError)
         {
             return Result<LoginResponse>.Failure(passwordError);
         }

@@ -35,8 +35,7 @@ export function ChangePassword({ onClose }: { onClose: () => void }) {
       />
       <TextField
         label={t('New password')} icon="lock" type="password" hint={t('At least {count} characters', { count: minPassword('Admin') })}
-        required minLength={minPassword('Admin')}
-        autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)}
+        required autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)}
       />
     </FormDialog>
   );

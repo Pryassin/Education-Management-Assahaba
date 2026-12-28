@@ -132,14 +132,45 @@ test('admins change contact details, and only what they changed is sent', async 
   await user.type(form.getByLabelText('Phone'), '+1 555');
   await user.clear(form.getByLabelText('Address'));
   await user.click(form.getByRole('button', { name: 'Save changes' }));
-  await form.findByText('Changes saved.');
+  await form.findByText('The contact details were saved.');
   expect(requests('PUT /users/s1').at(-1)?.body).toEqual({ fullName: 'Amine Haddad', phoneNumber: '+1 555', address: '' });
 
   // The second time, only the new change.
   await user.clear(form.getByLabelText('Email'));
   await user.click(form.getByRole('button', { name: 'Save changes' }));
-  await form.findByText('Changes saved.');
+  await form.findByText('The contact details were saved.');
   expect(requests('PUT /users/s1').at(-1)?.body).toEqual({ fullName: 'Amine Haddad', email: '' });
+});
+
+test('admins see whether the password of a person was changed', async () => {
+  const user = userEvent.setup();
+  logIn();
+  answers['GET /users/s1'] = {
+    body: { ...person, email: null, phoneNumber: null, address: null, photoId: null, classes: [], groups: [], parents: [], children: [] },
+  };
+  open('/people/s1');
+  const password = await screen.findByLabelText('New password');
+  const save = screen.getAllByRole('button', { name: 'Save changes' })[0];
+
+  await user.click(save);
+  await screen.findByText(/^Nothing was changed/);
+  expect(requests('PUT /users/s1')).toHaveLength(0);
+
+  answers['PUT /users/s1'] = { status: 400, body: { detail: 'The password needs at least 8 characters.' } };
+  await user.type(password, 'abc');
+  await user.click(save);
+  await screen.findByText('The password needs at least 8 characters.');
+  screen.getByText('The password was not changed.');
+
+  answers['PUT /users/s1'] = {};
+  await user.type(password, ' river 72');
+  await user.click(save);
+  await screen.findByText('The password was changed.');
+  expect(requests('PUT /users/s1').at(-1)?.body).toEqual({ fullName: 'Amine Haddad', password: 'abc river 72' });
+
+  await user.type(screen.getByLabelText('Full name'), 'i');
+  await user.click(save);
+  await screen.findByText('The name was saved. The password was not changed.');
 });
 
 test('admins cannot delete their own account', async () => {
@@ -206,12 +237,9 @@ test('admins need a longer password than the others', async () => {
   logIn();
   open('/people?add');
   const dialog = within(await screen.findByRole('dialog'));
-  const password = dialog.getByLabelText<HTMLInputElement>('Password');
   dialog.getByText('At least 8 characters');
-  expect(password.minLength).toBe(8);
   await user.click(dialog.getByRole('radio', { name: /^Admin/ }));
   dialog.getByText('At least 12 characters');
-  expect(password.minLength).toBe(12);
 });
 
 test('the activity shows who changed what, and page by page', async () => {

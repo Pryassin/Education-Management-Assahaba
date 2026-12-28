@@ -26,8 +26,8 @@ public sealed class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand
         }
 
         // An empty password keeps the current one.
-        var newPassword = string.IsNullOrWhiteSpace(request.Password) ? null : request.Password;
-        if (newPassword is not null && PasswordPolicy.Check(newPassword, user.Username, user.Role) is { } passwordError)
+        var newPassword = string.IsNullOrEmpty(request.Password) ? null : request.Password;
+        if (newPassword is not null && PasswordPolicy.Check(newPassword, user.Username, request.FullName, user.Role) is { } passwordError)
         {
             return Result.Failure(passwordError);
         }

@@ -219,7 +219,7 @@ function AddPerson({ onClose }: { onClose: () => void }) {
           value={username} onChange={(e) => setUsername(e.target.value)}
         />
         <TextField
-          label={t('Password')} icon="lock" type="password" hint={t('At least {count} characters', { count: minPassword(role) })} required minLength={minPassword(role)}
+          label={t('Password')} icon="lock" type="password" hint={t('At least {count} characters', { count: minPassword(role) })} required
           autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)}
         />
       </div>

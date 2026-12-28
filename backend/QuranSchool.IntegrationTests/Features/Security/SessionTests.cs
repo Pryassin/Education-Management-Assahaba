@@ -15,7 +15,7 @@ namespace QuranSchool.IntegrationTests.Features.Security;
 
 public class SessionTests : FunctionalTest
 {
-    private const string Password = "Password123!";
+    private const string Password = "River123!";
 
     [Fact]
     public async Task DeletedUser_ShouldLoseAccessAtOnce()

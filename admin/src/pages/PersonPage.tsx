@@ -11,7 +11,7 @@ import {
 } from '../components/ui';
 import { classList, list } from '../format';
 import { DeletePerson, roleColors } from './People';
-import { plural, t } from '../settings';
+import { plural, t, type Text } from '../settings';
 
 export function PersonPage({ session }: { session: Session }) {
   const { id = '' } = useParams();
@@ -73,7 +73,13 @@ function describe(person: PersonDetails): string {
 function AccountForm({ person, isOwn }: { person: PersonDetails; isOwn: boolean }) {
   const [fullName, setFullName] = useState(person.fullName);
   const [password, setPassword] = useState('');
-  const save = useChange(() => api.updatePerson(person.id, fullName.trim(), password), () => setPassword(''));
+  const save = useChange(async (): Promise<Text> => {
+    const isNewName = fullName.trim() !== person.fullName;
+    if (!isNewName && !password) throw new Error(t('Nothing was changed. Type a new password or another name first.'));
+    await api.updatePerson(person.id, fullName.trim(), password);
+    if (!password) return 'The name was saved. The password was not changed.';
+    return isNewName ? 'The name was saved and the password was changed.' : 'The password was changed.';
+  }, () => setPassword(''));
   const edit = (change: () => void) => {
     change();
     save.reset();
@@ -93,10 +99,11 @@ function AccountForm({ person, isOwn }: { person: PersonDetails; isOwn: boolean 
       {/* Admins change their own password in the menu, with the current one. */}
       {!isOwn && <TextField
         label={t('New password')} type="password" placeholder={t('Leave empty to keep it')} hint={t('At least {count} characters', { count: minPassword(person.role) })}
-        minLength={minPassword(person.role)} autoComplete="new-password" value={password} onChange={(e) => edit(() => setPassword(e.target.value))}
+        autoComplete="new-password" value={password} onChange={(e) => edit(() => setPassword(e.target.value))}
       />}
       <ErrorText error={save.error} />
-      {save.isSuccess && <p className="success" role="status">{t('Changes saved.')}</p>}
+      {save.isError && password && <p className="error">{t('The password was not changed.')}</p>}
+      {save.isSuccess && <p className="success" role="status">{t(save.data)}</p>}
       <button className="button" disabled={save.isPending}>{t('Save changes')}</button>
     </form>
   );
@@ -107,9 +114,10 @@ function ContactForm({ person }: { person: PersonDetails }) {
     email: person.email ?? '', phoneNumber: person.phoneNumber ?? '', address: person.address ?? '',
   });
   const [contact, setContact] = useState(saved);
-  const save = useChange((input: Contact) => {
+  const save = useChange(async (input: Contact) => {
     // Only what the admin changed, because the person can change their details in the app at the same time.
     const changed = Object.entries(input).filter(([key, value]) => value !== saved[key as keyof Contact]);
+    if (changed.length === 0) throw new Error(t('Nothing was changed.'));
     return api.updateContact(person.id, person.fullName, Object.fromEntries(changed));
   }, () => setSaved(contact));
   const field = (key: keyof Contact) => ({
@@ -128,7 +136,7 @@ function ContactForm({ person }: { person: PersonDetails }) {
       <TextField label={t('Phone')} type="tel" maxLength={30} {...field('phoneNumber')} />
       <TextField label={t('Address')} maxLength={200} {...field('address')} />
       <ErrorText error={save.error} />
-      {save.isSuccess && <p className="success" role="status">{t('Changes saved.')}</p>}
+      {save.isSuccess && <p className="success" role="status">{t('The contact details were saved.')}</p>}
       <button className="button" disabled={save.isPending}>{t('Save changes')}</button>
     </form>
   );

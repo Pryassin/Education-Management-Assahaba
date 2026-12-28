@@ -26,7 +26,7 @@ public sealed class RegisterUserCommandHandler : IRequestHandler<RegisterUserCom
             return Result<Guid>.Failure(DomainErrors.User.DuplicateUsername);
         }
 
-        if (PasswordPolicy.Check(request.Password, request.Username, request.Role) is { } passwordError)
+        if (PasswordPolicy.Check(request.Password, request.Username, request.FullName, request.Role) is { } passwordError)
         {
             return Result<Guid>.Failure(passwordError);
         }

@@ -17,7 +17,7 @@ namespace QuranSchool.IntegrationTests.Features.Users;
 
 public class DeletionRequestTests : FunctionalTest
 {
-    private const string Password = "Pass123!";
+    private const string Password = "River123!";
     private const string MyRequest = "api/profile/deletion-request";
 
     private AuthenticationHeaderValue? _admin, _student;

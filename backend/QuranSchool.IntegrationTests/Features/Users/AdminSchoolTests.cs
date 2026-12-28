@@ -23,7 +23,7 @@ namespace QuranSchool.IntegrationTests.Features.Users;
 /// <summary>What the admin website reads and changes.</summary>
 public class AdminSchoolTests : FunctionalTest
 {
-    private const string Password = "Pass123!";
+    private const string Password = "River123!";
 
     private User _student = default!, _newStudent = default!, _teacher = default!, _otherTeacher = default!, _parent = default!;
     private Guid _classId, _allocationId, _enrollmentId;

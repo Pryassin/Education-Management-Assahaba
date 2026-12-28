@@ -84,7 +84,8 @@ keep working. The answer is `400` with one of these types:
 
 - `User.ShortPassword`: fewer than 8 characters
 - `User.ShortAdminPassword`: fewer than 12 characters, for an admin
-- `User.EasyPassword`: a very common password, one repeated character, or one with the username in it
+- `User.EasyPassword`: a common word with only numbers and signs around it, only numbers, fewer than 4 different
+  characters, or one with the username or a name of the person in it
 
 ---
 

@@ -174,7 +174,14 @@ export const french = {
   'Not added': 'Non renseigné',
   'New password': 'Nouveau mot de passe',
   'Leave empty to keep it': 'Laisser vide pour le garder',
-  'Changes saved.': 'Modifications enregistrées.',
+  'The contact details were saved.': 'Les coordonnées ont été enregistrées.',
+  'The password was changed.': 'Le mot de passe a été changé.',
+  'The name was saved. The password was not changed.': 'Le nom a été enregistré. Le mot de passe n’a pas été changé.',
+  'The name was saved and the password was changed.': 'Le nom a été enregistré et le mot de passe a été changé.',
+  'Nothing was changed.': 'Rien n’a été changé.',
+  'The password was not changed.': 'Le mot de passe n’a pas été changé.',
+  'Nothing was changed. Type a new password or another name first.':
+    'Rien n’a été changé. Écrivez d’abord un nouveau mot de passe ou un autre nom.',
   'Add to a class': 'Ajouter à une classe',
   'Add to class': 'Ajouter',
   'Choose a class': 'Choisir une classe',
@@ -369,8 +376,8 @@ export const frenchServerErrors: Record<string, string> = {
   'Password cannot be empty.': 'Le mot de passe ne peut pas être vide.',
   'The password needs at least 8 characters.': 'Le mot de passe doit avoir au moins 8 caractères.',
   'The password of an admin needs at least 12 characters.': 'Le mot de passe d’un admin doit avoir au moins 12 caractères.',
-  'This password is too easy to guess. Choose another one, without the username.':
-    'Ce mot de passe est trop facile à deviner. Choisissez-en un autre, sans le nom d’utilisateur.',
+  'This password is too easy to guess. Choose another one, without the name of the person.':
+    'Ce mot de passe est trop facile à deviner. Choisissez-en un autre, sans le nom de la personne.',
   'Full name cannot be empty.': 'Le nom complet ne peut pas être vide.',
   'Student is already linked to this parent.': 'Cet élève est déjà associé à ce parent.',
   'Student is not linked to this parent.': 'Cet élève n’est pas associé à ce parent.',
