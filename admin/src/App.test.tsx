@@ -427,3 +427,54 @@ test('a lesson shows its details in a card under the mouse', async () => {
   await userEvent.unhover(button);
   expect(screen.queryByText('Karim Exemple')).toBeNull();
 });
+
+test('everybody can read the privacy policy without logging in', async () => {
+  open('/privacy');
+  screen.getByRole('heading', { name: 'Privacy policy' });
+  screen.getByRole('heading', { name: 'How long it is kept' });
+  expect(sent).toHaveLength(0);
+});
+
+test('people can ask to delete their account on the website, and cancel it', async () => {
+  const user = userEvent.setup();
+  logIn();
+  const tokens: (string | undefined)[] = [];
+  const answer = fetch;
+  vi.stubGlobal('fetch', (url: string, options: RequestInit) => {
+    tokens.push((options.headers as Record<string, string>).Authorization);
+    return answer(url, options);
+  });
+  answers['POST /auth/login'] = { status: 401, body: { detail: 'Invalid username or password.' } };
+  answers['GET /profile'] = { body: { deletionRequestedAt: null } };
+  answers['POST /profile/deletion-request'] = {};
+  answers['DELETE /profile/deletion-request'] = {};
+  open('/delete-account');
+  await user.type(screen.getByLabelText('Username'), 'samira');
+  await user.type(screen.getByLabelText('Password'), 'secret12');
+  await user.click(screen.getByRole('button', { name: 'Log in' }));
+  expect((await screen.findByRole('alert')).textContent).toBe('Invalid username or password.');
+
+  answers['POST /auth/login'] = { body: { token: 'own', username: 'samira', fullName: 'Samira Exemple', role: 'Parent' } };
+  await user.click(screen.getByRole('button', { name: 'Log in' }));
+  await user.click(await screen.findByRole('button', { name: 'Ask to delete my account' }));
+  expect(requests('POST /profile/deletion-request')).toHaveLength(0);
+  await user.click(screen.getByRole('button', { name: 'Send request' }));
+  await screen.findByText('Your request was sent');
+  await user.click(screen.getByRole('button', { name: 'Cancel request' }));
+  await screen.findByText('Your request was canceled. Your account stays as it is.');
+
+  // Never with the session of the admin, which also survives the wrong password.
+  expect(tokens).toEqual([undefined, undefined, 'Bearer own', 'Bearer own', 'Bearer own']);
+  expect(readSession()?.token).toBe('token');
+});
+
+test('an admin cannot ask to delete their account on the website', async () => {
+  const user = userEvent.setup();
+  answers['POST /auth/login'] = { body: { token: 'own', username: 'admin', fullName: 'Admin', role: 'Admin' } };
+  open('/delete-account');
+  await user.type(screen.getByLabelText('Username'), 'admin');
+  await user.type(screen.getByLabelText('Password'), 'secret12');
+  await user.click(screen.getByRole('button', { name: 'Log in' }));
+  expect((await screen.findByRole('alert')).textContent).toContain('Ask another administrator');
+  expect(readSession()).toBeNull();
+});

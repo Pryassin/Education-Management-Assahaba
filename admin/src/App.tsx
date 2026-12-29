@@ -7,12 +7,14 @@ import { Activity } from './pages/Activity';
 import { Agreements } from './pages/Agreements';
 import { ClassDetails } from './pages/ClassDetails';
 import { Classes } from './pages/Classes';
+import { DeleteAccount } from './pages/DeleteAccount';
 import { Home } from './pages/Home';
 import { Login } from './pages/Login';
 import { News } from './pages/News';
 import { NewsForm } from './pages/NewsForm';
 import { People } from './pages/People';
 import { PersonPage } from './pages/PersonPage';
+import { Privacy } from './pages/Privacy';
 import { Requests } from './pages/Requests';
 import { Schedule } from './pages/Schedule';
 import { Subjects } from './pages/Subjects';
@@ -21,6 +23,17 @@ import { t, useSettings } from './settings';
 
 export function App() {
   useSettings();
+  return (
+    <Routes>
+      {/* Google Play links to these two. Everybody can open them without an account. */}
+      <Route path="privacy" element={<Privacy />} />
+      <Route path="delete-account" element={<DeleteAccount />} />
+      <Route path="*" element={<Administration />} />
+    </Routes>
+  );
+}
+
+function Administration() {
   const queries = useQueryClient();
   const [session, setSession] = useState(readSession);
   const [hasExpired, setHasExpired] = useState(false);

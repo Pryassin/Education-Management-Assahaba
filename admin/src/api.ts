@@ -196,10 +196,9 @@ export function setOnExpired(callback: () => void) {
 const limitRetries = 4;
 const limitDelay = 3000;
 
-async function send(method: string, path: string, body?: unknown, attempt = 0): Promise<Response> {
+async function send(method: string, path: string, body?: unknown, token = readSession()?.token, attempt = 0): Promise<Response> {
   const headers: Record<string, string> = {};
-  const session = readSession();
-  if (session) headers.Authorization = `Bearer ${session.token}`;
+  if (token) headers.Authorization = `Bearer ${token}`;
   const isFile = body instanceof FormData;
   if (body !== undefined && !isFile) headers['Content-Type'] = 'application/json';
 
@@ -219,10 +218,10 @@ async function send(method: string, path: string, body?: unknown, attempt = 0): 
   const error = await readError(response);
   if (response.status === 429 && !error.isFinal && attempt < limitRetries) {
     await new Promise((resolve) => setTimeout(resolve, limitDelay));
-    return send(method, path, body, attempt + 1);
+    return send(method, path, body, token, attempt + 1);
   }
   // A new password replaces the session, so a late answer to the old one does not count.
-  if (response.status === 401 && session && session.token === readSession()?.token) onExpired();
+  if (response.status === 401 && token && token === readSession()?.token) onExpired();
   throw new ApiError(error.message, response.status);
 }
 
@@ -245,8 +244,8 @@ function describe(status: number, problem: { errors?: unknown; detail?: string }
   return t('Something went wrong on the school server. Try again.');
 }
 
-async function json<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const text = await (await send(method, path, body)).text();
+async function json<T>(method: string, path: string, body?: unknown, token?: string): Promise<T> {
+  const text = await (await send(method, path, body, token)).text();
   return (text ? JSON.parse(text) : undefined) as T;
 }
 const get = <T>(path: string) => json<T>('GET', path);
@@ -255,7 +254,13 @@ const put = (path: string, body: unknown) => json<void>('PUT', path, body);
 const remove = (path: string) => json<void>('DELETE', path);
 
 export const api = {
-  login: (username: string, password: string) => post<Session>('/auth/login', { username, password }),
+  /** Without the session of an admin who is already logged in: a wrong password must not end it. */
+  login: (username: string, password: string) => json<Session>('POST', '/auth/login', { username, password }, ''),
+  /** For the page where people ask to delete their own account. They never get a session on this website. */
+  hasAskedDeletion: async (token: string) =>
+    (await json<{ deletionRequestedAt: string | null }>('GET', '/profile', undefined, token)).deletionRequestedAt !== null,
+  askDeletion: (token: string) => json<void>('POST', '/profile/deletion-request', undefined, token),
+  cancelDeletion: (token: string) => json<void>('DELETE', '/profile/deletion-request', undefined, token),
   dashboard: () => get<Dashboard>('/dashboard'),
   activity: (page: number) => get<Page<ActivityEntry>>(`/activity?page=${page}&pageSize=20`),
 

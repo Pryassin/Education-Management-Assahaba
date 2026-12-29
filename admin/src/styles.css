@@ -276,6 +276,13 @@ dialog h2 { font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
 .login .settings { position: absolute; top: 24px; right: 24px; }
 .login form { display: flex; flex-direction: column; gap: 22px; width: 100%; max-width: 400px; }
 
+/* The pages for everybody */
+.public { display: flex; flex-direction: column; gap: 32px; max-width: 720px; margin: 0 auto; padding: 24px 20px 40px; }
+.public header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.public main { display: flex; flex-direction: column; gap: 28px; }
+.public ol { display: flex; flex-direction: column; gap: 6px; margin: 0; padding-left: 22px; }
+.public footer { border-top: 1px solid var(--line); padding-top: 12px; }
+
 /* Home */
 .banner { position: relative; min-height: 188px; padding: 28px; overflow: hidden; border: 1px solid var(--border); border-radius: 22px; background: var(--tint); }
 .banner img { position: absolute; top: 0; right: 0; width: 34%; height: 100%; object-fit: cover; border-bottom-left-radius: 190px; }

@@ -22,8 +22,8 @@ export function useChange<T = void, R = unknown>(change: (input: T) => Promise<R
   });
 }
 
-export function usePageTitle(title: string) {
-  const full = `${title} | ${t('School administration')}`;
+export function usePageTitle(title: string, site = t('School administration')) {
+  const full = `${title} | ${site}`;
   useEffect(() => {
     document.title = full;
   }, [full]);

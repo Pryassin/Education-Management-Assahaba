@@ -421,6 +421,60 @@ export const french = {
   'Too many requests. Wait a few seconds and try again.': 'Trop de demandes. Attendez quelques secondes et réessayez.',
   'Your account is not allowed to do this.': 'Votre compte n’a pas l’autorisation de faire cela.',
   'Something went wrong on the school server. Try again.': 'Un problème est survenu sur le serveur de l’école. Réessayez.',
+
+  // The public pages. The privacy policy is the text of the app, as the school approved it: change both together.
+  'Privacy policy': 'Politique de confidentialité',
+  'What the school keeps': 'Ce que l’école garde',
+  'Your name, username and password. The password is stored so that nobody can read it.\nFor your child: name, username, password, class, attendance, homework with its files, grades and teachers’ remarks.\nAn email, a phone number, an address and a photo, only if they are added.\nYour agreements, with their date.':
+    'Votre nom, votre identifiant et votre mot de passe. Le mot de passe est enregistré de façon que personne ne puisse le lire.\nPour votre enfant : son nom, son identifiant, son mot de passe, sa classe, ses présences, ses devoirs avec leurs fichiers, ses notes et les remarques des enseignants.\nUn e-mail, un numéro de téléphone, une adresse et une photo, seulement s’ils sont ajoutés.\nVos accords, avec leur date.',
+  'Why the school keeps it': 'Pourquoi l’école les garde',
+  'To teach your child, follow their progress and keep you informed. It is not used for anything else.':
+    'Pour enseigner à votre enfant, suivre ses progrès et vous tenir informé. Ces informations ne servent à rien d’autre.',
+  'Who can see your child’s information': 'Qui peut voir les informations de votre enfant',
+  'You, your child, their teachers and the school’s admins. Other parents and other students cannot see it.':
+    'Vous, votre enfant, ses enseignants et les administrateurs de l’école. Les autres parents et les autres élèves ne peuvent pas les voir.',
+  'How long it is kept': 'Combien de temps',
+  'Everything about your child is deleted 30 days after your child leaves the school. Safety copies are deleted 14 days later. Your agreement is kept without the name of your child.':
+    'Tout ce qui concerne votre enfant est supprimé 30 jours après son départ de l’école. Les copies de sécurité sont supprimées 14 jours plus tard. Votre accord est gardé sans le nom de votre enfant.',
+  'What you can do': 'Ce que vous pouvez faire',
+  'You can read and withdraw your agreement in your profile at any time. You can also ask the school to show, correct or delete what it keeps about your child.':
+    'Vous pouvez relire et retirer votre accord dans votre profil à tout moment. Vous pouvez aussi demander à l’école de vous montrer, de corriger ou de supprimer ce qu’elle garde sur votre enfant.',
+  'Questions': 'Questions',
+  'Ask the school. It answers for this information.': 'Adressez-vous à l’école. Elle est responsable de ces informations.',
+  'Delete your account': 'Supprimer votre compte',
+  'For parents, students and teachers who use the app of The Companions School':
+    'Pour les parents, les élèves et les enseignants qui utilisent l’application Les Compagnons',
+  'How it works': 'Comment ça marche',
+  'Log in below and send your request. In the app, you can do the same in your profile, with “Delete Account”.':
+    'Connectez-vous ci-dessous et envoyez votre demande. Dans l’application, vous pouvez faire la même chose dans votre profil, avec « Supprimer le compte ».',
+  'The school answers. Until then your account works as before, and you can cancel your request.':
+    'L’école répond. En attendant, votre compte fonctionne comme avant et vous pouvez annuler votre demande.',
+  'When the school accepts, your account is closed and you can no longer log in.':
+    'Quand l’école accepte, votre compte est fermé et vous ne pouvez plus vous connecter.',
+  'What is deleted': 'Ce qui est supprimé',
+  'For a student: the account and everything in it, such as grades, homework and attendance, are deleted 30 days after the account is closed. Safety copies are deleted 14 days later. The agreement of the parent is kept without the name of the child.':
+    'Pour un élève : le compte et tout ce qu’il contient, comme les notes, les devoirs et les présences, sont supprimés 30 jours après la fermeture du compte. Les copies de sécurité sont supprimées 14 jours plus tard. L’accord du parent est gardé sans le nom de l’enfant.',
+  'To delete the account of your child, log in with the username and password of your child.':
+    'Pour supprimer le compte de votre enfant, connectez-vous avec le nom d’utilisateur et le mot de passe de votre enfant.',
+  'Use the same username and password as in the app.':
+    'Utilisez le même nom d’utilisateur et le même mot de passe que dans l’application.',
+  'Forgot your password? Ask the school for a new one.': 'Mot de passe oublié ? Demandez-en un nouveau à l’école.',
+  'Administrators cannot delete their account here. Ask another administrator.':
+    'Les administrateurs ne peuvent pas supprimer leur compte ici. Demandez à un autre administrateur.',
+  'You are logged in as {name}': 'Vous utilisez le compte de {name}',
+  'You have not asked to delete this account.': 'Vous n’avez pas demandé à supprimer ce compte.',
+  'Ask to delete my account': 'Demander la suppression de mon compte',
+  'Your request was sent': 'Votre demande est envoyée',
+  'The school has not answered yet. You can still log in to the app.':
+    'L’école n’a pas encore répondu. Vous pouvez encore vous connecter à l’application.',
+  'Your request was canceled. Your account stays as it is.': 'Votre demande est annulée. Votre compte reste comme avant.',
+  'Cancel request': 'Annuler la demande',
+  'Delete your account?': 'Supprimer votre compte ?',
+  'Send request': 'Envoyer la demande',
+  'Your school has to accept first. After that you cannot log in or follow your children anymore.':
+    'Votre école doit d’abord accepter. Ensuite, vous ne pourrez plus vous connecter ni suivre vos enfants.',
+  'Your school has to accept first. After that you cannot log in or see your classes and homework anymore.':
+    'Votre école doit d’abord accepter. Ensuite, vous ne pourrez plus vous connecter ni voir vos cours et vos devoirs.',
 };
 
 /** The messages of the backend that an admin can get. See DomainErrors.cs. */
@@ -428,6 +482,8 @@ export const frenchServerErrors: Record<string, string> = {
   'A parent must agree in the app before this student gets an account.':
     'Un parent doit accepter dans l’application avant que cet élève ait un compte.',
   'This child already has an account.': 'Cet enfant a déjà un compte.',
+  'This student can no longer log in, because a parent does not agree. Ask a parent or the school.':
+    'Cet élève ne peut plus se connecter, car un parent n’est pas d’accord. Demandez à un parent ou à l’école.',
   'Invalid username or password.': 'Nom d’utilisateur ou mot de passe incorrect.',
   'Too many wrong passwords. Wait 15 minutes and try again.':
     'Trop de mots de passe incorrects. Attendez 15 minutes et réessayez.',
