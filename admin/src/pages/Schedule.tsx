@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { api, type Lesson } from '../api';
-import { Icon } from '../components/Icon';
+import { Icon, type IconName } from '../components/Icon';
 import { Chips, ErrorText, FormDialog, Loaded, PageHeader, SelectField, TextField, useChange } from '../components/ui';
 import { dayNames, minutes, subjectColor, time, timeRange } from '../format';
 import { plural, t } from '../settings';
@@ -35,6 +35,7 @@ export function Schedule() {
   const [params, setParams] = useSearchParams();
   const [isAdding, setIsAdding] = useState(false);
   const [edited, setEdited] = useState<Lesson>();
+  const [pointed, setPointed] = useState<{ lesson: Lesson; place: DOMRect }>();
   const schoolClass = classes.data?.find((item) => item.id === params.get('class')) ?? classes.data?.[0];
 
   return (
@@ -77,7 +78,7 @@ export function Schedule() {
                           return (
                             <button
                               key={lesson.id}
-                              className={`lesson ${subjectColor(lesson.subjectName)}`}
+                              className={`lesson ${subjectColor(lesson.subjectName)}${height > 40 ? '' : ' short'}`}
                               style={{
                                 top: ((start - firstHour * 60) / 60) * hourHeight + 3,
                                 height,
@@ -85,8 +86,14 @@ export function Schedule() {
                                 width: `calc(${100 / lanes}% - 12px)`,
                               }}
                               aria-label={`${lesson.subjectName}, ${timeRange(lesson)}, ${lesson.teacherName}`}
-                              title={`${lesson.subjectName}, ${timeRange(lesson)}, ${lesson.teacherName}`}
-                              onClick={() => setEdited(lesson)}
+                              onMouseEnter={(e) => setPointed({ lesson, place: e.currentTarget.getBoundingClientRect() })}
+                              onMouseLeave={() => setPointed(undefined)}
+                              onFocus={(e) => setPointed({ lesson, place: e.currentTarget.getBoundingClientRect() })}
+                              onBlur={() => setPointed(undefined)}
+                              onClick={() => {
+                                setPointed(undefined);
+                                setEdited(lesson);
+                              }}
                             >
                               <strong>{lesson.subjectName}</strong>
                               {height > 40 && <span>{timeRange(lesson)}</span>}
@@ -113,9 +120,48 @@ export function Schedule() {
           );
         }}
       </Loaded>
+      {pointed && !edited && <LessonCard {...pointed} onClose={() => setPointed(undefined)} />}
       {isAdding && <LessonForm classId={schoolClass!.id} onClose={() => setIsAdding(false)} />}
       {edited && <LessonForm lesson={edited} classId={edited.classId} onClose={() => setEdited(undefined)} />}
     </>
+  );
+}
+
+const cardWidth = 280;
+const cardHeight = 230;
+
+/** The details of the lesson under the mouse. Screen readers get them from the label of the lesson. */
+function LessonCard({ lesson, place, onClose }: { lesson: Lesson; place: DOMRect; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
+    // The card would stay behind while the lesson moves.
+    window.addEventListener('scroll', onClose, true);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('scroll', onClose, true);
+      window.removeEventListener('keydown', onKey);
+    };
+  });
+  const isRoomRight = place.right + 10 + cardWidth < window.innerWidth;
+  const rows: [IconName, string][] = [
+    ['calendar', t(dayNames[lesson.day])],
+    ['clock', timeRange(lesson)],
+    ['person', lesson.teacherName],
+    ['people', lesson.className],
+  ];
+  return (
+    <div
+      className="lesson-card"
+      aria-hidden="true"
+      style={{
+        width: cardWidth,
+        left: isRoomRight ? place.right + 10 : Math.max(8, place.left - cardWidth - 10),
+        top: Math.max(8, Math.min(place.top, window.innerHeight - cardHeight)),
+      }}
+    >
+      <strong className={subjectColor(lesson.subjectName)}>{lesson.subjectName}</strong>
+      <div>{rows.map(([icon, text]) => <span key={icon}><Icon name={icon} size={18} />{text}</span>)}</div>
+    </div>
   );
 }
 

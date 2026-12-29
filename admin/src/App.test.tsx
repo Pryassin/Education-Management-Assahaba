@@ -409,3 +409,21 @@ test('the schedule shows all seven days, also without lessons', async () => {
   screen.getByRole('region', { name: 'Saturday' });
   expect(screen.getAllByRole('region')).toHaveLength(7);
 });
+
+test('a lesson shows its details in a card under the mouse', async () => {
+  logIn();
+  const lesson = {
+    id: 'l1', allocationId: 'g1', classId: 'c1', className: 'Class A', subjectName: 'Islamic studies', teacherName: 'Karim Exemple',
+    day: 6, startTime: '10:30:00', endTime: '11:00:00',
+  };
+  answers['GET /classes'] = { body: [{ id: 'c1', name: 'Class A' }] };
+  answers['GET /lessons'] = { body: [lesson] };
+  open('/schedule');
+  const button = await screen.findByRole('button', { name: /^Islamic studies/ });
+  expect(screen.queryByText('Karim Exemple')).toBeNull();
+  await userEvent.hover(button);
+  screen.getByText('Karim Exemple');
+  screen.getByText('10:30 – 11:00');
+  await userEvent.unhover(button);
+  expect(screen.queryByText('Karim Exemple')).toBeNull();
+});

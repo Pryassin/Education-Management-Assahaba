@@ -349,7 +349,16 @@ dialog h2 { font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
 .lesson { position: absolute; display: flex; flex-direction: column; padding: 7px 10px; overflow: hidden; border: 0; border-radius: 12px; color: var(--ink); font-size: 13px; line-height: 1.35; text-align: left; }
 .lesson:hover { box-shadow: inset 0 0 0 1px var(--green); }
 .lesson strong { font-size: 15px; }
+/* Half an hour has room for one line only. */
+.lesson.short { justify-content: center; padding-block: 0; }
+.lesson.short strong { font-size: 13px; }
 .lesson > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Never under the mouse, so it does not get in the way of the lessons. */
+.lesson-card { position: fixed; z-index: 10; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: 0 8px 28px rgb(4 19 48 / 18%); overflow-wrap: anywhere; pointer-events: none; }
+.lesson-card strong { display: block; padding: 14px 18px; color: var(--ink); font-size: 18px; font-weight: 600; }
+.lesson-card div { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; }
+.lesson-card span { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 15px; }
+.lesson-card svg { flex: none; color: var(--green); }
 
 /* Next to the page, the menu stays in view while the page scrolls. */
 @media (min-width: 840px) {
