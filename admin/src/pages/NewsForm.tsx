@@ -101,7 +101,7 @@ function Editor({ item }: { item?: News }) {
         <div className="preview">
           <span className="label">{t('How it looks in the app')}</span>
           <div className="phone">
-            <div className="phone-brand"><img src={logo} alt="" /><span>THE COMPANIONS SCHOOL</span></div>
+            <div className="phone-brand"><img src={logo} alt="" /><span>{t('THE COMPANIONS SCHOOL')}</span></div>
             {imageId && <FileImage id={imageId} alt="" className="phone-photo" />}
             <strong>{title || t('Title')}</strong>
             {paragraphs.length > 0

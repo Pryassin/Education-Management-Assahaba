@@ -2,6 +2,8 @@
 export const french = {
   // Used on several pages
   'School administration': 'Administration de l’école',
+  'The Companions School': 'Les Compagnons',
+  'THE COMPANIONS SCHOOL': 'LES COMPAGNONS',
   'Language': 'Langue',
   'Dark mode': 'Mode sombre',
   'Light mode': 'Mode clair',

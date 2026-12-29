@@ -200,6 +200,7 @@ test('the language and the dark mode change at once and are kept', async () => {
   screen.getByRole('heading', { name: 'Accueil' });
   screen.getByText('1 élève n’a pas de classe');
   screen.getByRole('link', { name: 'Emploi du temps' });
+  screen.getByText('LES COMPAGNONS');
   expect(document.title).toBe('Accueil | Administration de l’école');
   expect(document.documentElement.lang).toBe('fr');
 

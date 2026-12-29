@@ -36,7 +36,7 @@ export function Layout({ session, onLogout }: { session: Session; onLogout: () =
         <Link to="/" className="brand">
           <img src={logo} alt="" />
           <span className="stack-2">
-            <strong>THE COMPANIONS SCHOOL</strong>
+            <strong>{t('THE COMPANIONS SCHOOL')}</strong>
             <span>Assahaba Islamic Center</span>
           </span>
         </Link>

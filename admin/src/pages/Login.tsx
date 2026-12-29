@@ -29,7 +29,7 @@ export function Login({ hasExpired, onLogin }: { hasExpired: boolean; onLogin: (
         <img src={pattern} alt="" className="pattern" />
         <img src={logo} alt="" className="logo" />
         <div className="stack-6">
-          <span className="school">The Companions School</span>
+          <span className="school">{t('The Companions School')}</span>
           <span className="center">Assahaba Islamic Center</span>
         </div>
       </div>
