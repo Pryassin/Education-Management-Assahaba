@@ -25,29 +25,54 @@ Enum attendance_status {
 }
 
 ///////////////////////
+// COMMON METADATA (Auditing & Soft Delete)
+///////////////////////
+// All tables include:
+// created_at timestamp [not null]
+// created_by uuid
+// last_modified_at timestamp
+// last_modified_by uuid
+// is_deleted boolean [not null, default: false]
+
+///////////////////////
 // USERS & RELATIONSHIPS
 ///////////////////////
 
 Table users {
   id uuid [pk]
-  username varchar [unique, not null]
+  username varchar [not null]
   password_hash varchar [not null]
   full_name varchar [not null]
   role user_role [not null]
-  created_at timestamp
+  email varchar
+  phone_number varchar
+  address varchar
+  photo_id uuid
+  deletion_requested_at timestamp
+  
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
 Table parent_students {
-  parent_id uuid [not null]
-  student_id uuid [not null]
+  id uuid [not null]
+  parent_id uuid [pk, not null]
+  student_id uuid [pk, not null]
 
-  indexes {
-    (parent_id, student_id) [unique]
-  }
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
-Ref: parent_students.parent_id > users.id
-Ref: parent_students.student_id > users.id
+Ref: parent_students.parent_id > users.id [delete: restrict]
+Ref: parent_students.student_id > users.id [delete: cascade]
 
 ///////////////////////
 // ACADEMIC STRUCTURE
@@ -56,11 +81,25 @@ Ref: parent_students.student_id > users.id
 Table classes {
   id uuid [pk]
   name varchar [not null]
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
 Table subjects {
   id uuid [pk]
   name varchar [not null]
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
 Table allocations {
@@ -72,6 +111,13 @@ Table allocations {
   indexes {
     (teacher_id, class_id, subject_id) [unique]
   }
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
 Ref: allocations.teacher_id > users.id
@@ -90,6 +136,13 @@ Table enrollments {
   indexes {
     (student_id, class_id) [unique]
   }
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
 Ref: enrollments.student_id > users.id
@@ -105,7 +158,13 @@ Table assignments {
   title varchar [not null]
   description text
   due_date date [not null]
-  created_at timestamp
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
 Ref: assignments.allocation_id > allocations.id
@@ -114,18 +173,46 @@ Table submissions {
   id uuid [pk]
   assignment_id uuid [not null]
   student_id uuid [not null]
-  file_url varchar [not null]
-  submitted_at timestamp
+  answer_title varchar(200)
+  answer_text text
+  answer_format text // JSON, optional
   grade numeric
   remarks text
 
   indexes {
-    (assignment_id, student_id) [unique]
+    (assignment_id, student_id) [unique, note: "Only rows that are not deleted"]
   }
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
+}
+
+Table stored_files {
+  id uuid [pk]
+  owner_id uuid [not null]
+  submission_id uuid // Empty until the homework is sent
+  file_name varchar(255) [not null]
+  storage_name text [not null]
+  content_type varchar(100) [not null]
+  size_in_bytes bigint [not null]
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
 Ref: submissions.assignment_id > assignments.id
 Ref: submissions.student_id > users.id
+Ref: stored_files.owner_id > users.id
+Ref: users.photo_id > stored_files.id [delete: set null]
+Ref: stored_files.submission_id > submissions.id
 
 ///////////////////////
 // ATTENDANCE
@@ -139,6 +226,13 @@ Table attendance_sessions {
   indexes {
     (allocation_id, session_date) [unique]
   }
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
 Ref: attendance_sessions.allocation_id > allocations.id
@@ -152,6 +246,13 @@ Table attendance_records {
   indexes {
     (attendance_session_id, student_id) [unique]
   }
+
+  // Metadata
+  created_at timestamp [not null]
+  created_by uuid
+  last_modified_at timestamp
+  last_modified_by uuid
+  is_deleted boolean [not null, default: false]
 }
 
 Ref: attendance_records.attendance_session_id > attendance_sessions.id
