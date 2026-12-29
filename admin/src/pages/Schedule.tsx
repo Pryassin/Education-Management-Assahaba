@@ -48,8 +48,6 @@ export function Schedule() {
         {() => {
           if (!schoolClass) return <p className="subtitle">{t('Add a class first, then you can plan its lessons.')}</p>;
           const lessons = allLessons.data!.filter((lesson) => lesson.classId === schoolClass.id);
-          // The school week, and the weekend only when it has lessons.
-          const days = [0, 1, 2, 3, 4, 5, 6].filter((day) => day < 5 || lessons.some((lesson) => lesson.day === day));
           const firstHour = Math.min(8, ...lessons.map((lesson) => Math.floor(minutes(lesson.startTime) / 60)));
           const lastHour = Math.max(17, ...lessons.map((lesson) => Math.ceil(minutes(lesson.endTime) / 60)));
           const hours = Array.from({ length: lastHour - firstHour }, (_, index) => firstHour + index);
@@ -62,16 +60,16 @@ export function Schedule() {
                 onChange={(id) => setParams({ class: id }, { replace: true })}
               />
               <div className="table">
-                <div className="week" style={{ minWidth: 90 + days.length * 130 }}>
+                <div className="week" style={{ minWidth: 90 + dayNames.length * 130 }}>
                   <div className="hours" aria-hidden="true">
                     <div className="day-name" />
                     {hours.map((hour) => (
                       <div key={hour} className="hour" style={{ height: hourHeight }}>{String(hour).padStart(2, '0')}:00</div>
                     ))}
                   </div>
-                  {days.map((day) => (
-                    <section key={day} className="day" aria-label={t(dayNames[day])}>
-                      <div className={`day-name${day === new Date().getDay() ? ' today' : ''}`}>{t(dayNames[day])}</div>
+                  {dayNames.map((name, day) => (
+                    <section key={name} className="day" aria-label={t(name)}>
+                      <div className={`day-name${day === new Date().getDay() ? ' today' : ''}`}>{t(name)}</div>
                       <div className="day-lessons" style={{ height: hours.length * hourHeight }}>
                         {placeLessons(lessons.filter((lesson) => lesson.day === day)).map(({ lesson, lane, lanes }) => {
                           const start = minutes(lesson.startTime);

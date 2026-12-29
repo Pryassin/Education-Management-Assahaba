@@ -400,3 +400,12 @@ test('a blocked student shows why, with the whole history', async () => {
   expect(history.getAllByRole('rowheader').map((cell) => cell.textContent)).toEqual(['Withdrawn', 'Agreed']);
   expect(history.getAllByText('Version 1, French')).toHaveLength(2);
 });
+
+test('the schedule shows all seven days, also without lessons', async () => {
+  logIn();
+  open('/schedule');
+  await screen.findByRole('region', { name: 'Sunday' });
+  screen.getByRole('region', { name: 'Friday' });
+  screen.getByRole('region', { name: 'Saturday' });
+  expect(screen.getAllByRole('region')).toHaveLength(7);
+});
